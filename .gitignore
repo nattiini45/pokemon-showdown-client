@@ -7,6 +7,7 @@ npm-debug.log
 !/config/apiserver-pm2-example.config.cjs
 !/config/config-example.inc.php
 !/config/config-example.js
+!/config/config.js
 !/config/head-custom-example.html
 !/config/replay-config.example.inc.php
 !/config/servers-example.json
@@ -25,6 +26,7 @@ npm-debug.log
 /play.pokemonshowdown.com/audio/
 
 # built from other sources
+/play.pokemonshowdown.com/index.html
 /play.pokemonshowdown.com/caches/
 /play.pokemonshowdown.com/data/
 /play.pokemonshowdown.com/js/

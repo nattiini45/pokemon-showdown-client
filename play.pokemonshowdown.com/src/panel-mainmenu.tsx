@@ -679,7 +679,7 @@ class MainMenuPanel extends PSRoomPanel<MainMenuRoom> {
 				)}
 				<p>
 					<div style={{ textAlign: 'center' }}>
-						<img width="96" height="96" src={`//${Config.routes.client}/sprites/gen5/teddiursa.png`} alt="" />
+						<img width="96" height="96" src={`//${Config.assetHost || Config.routes.client}/sprites/gen5/teddiursa.png`} alt="" />
 					</div>
 					Bear with us as we freak out.
 				</p>
@@ -754,7 +754,8 @@ class MainMenuPanel extends PSRoomPanel<MainMenuRoom> {
 	override render() {
 		const onlineButton = ' button' + (PS.isOffline ? ' disabled' : '');
 		const tinyLayout = this.props.room.width < 620 ? ' tiny-layout' : '';
-		const logoPrefix = Config.testclient ? '' : Dex.resourcePrefix;
+		// PLC-PATCH: logo assets live in the self-hosted client root
+		const logoPrefix = Config.testclient ? '' : '/';
 		const logo = PSView.narrowMode && <img
 			class="mainmenu-logo" src={`${logoPrefix}pokemonshowdownbeta.png`}
 			srcSet={`${logoPrefix}pokemonshowdownbeta@2x.png 2x`}
@@ -806,6 +807,16 @@ class MainMenuPanel extends PSRoomPanel<MainMenuRoom> {
 						<a href={`//${Config.routes.root}/rules`} target="_blank">{TL`Rules`}</a> | {}
 						<a href={`//${Config.routes.root}/credits`} target="_blank">{TL`Credits`}</a> | {}
 						<a href={`//${Config.routes.root}/privacy`} target="_blank">{TL`Privacy`}</a>
+						{/* PLC-PATCH: AGPLv3 visible Source link with build-time commit hash */}
+						{Config.sourceRepo && (
+							<> | <a
+								href={Config.sourceCommit ? `${Config.sourceRepo}/tree/${Config.sourceCommit}` : Config.sourceRepo}
+								target="_blank"
+								rel="noopener"
+							>
+								Source{Config.sourceCommit ? ` (${Config.sourceCommit.slice(0, 7)})` : ''}
+							</a></>
+						)}
 					</small>
 					<CCPAIntercept />
 				</div>

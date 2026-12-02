@@ -11,11 +11,11 @@
 
 import preact from "../js/lib/preact";
 import {
-	Config, NARROW_MODE_HEADER_WIDTH, PS, type PSRoom, type RoomID, VERTICAL_HEADER_WIDTH,
+	NARROW_MODE_HEADER_WIDTH, PS, type PSRoom, type RoomID, VERTICAL_HEADER_WIDTH,
 } from "./client-main";
 import { PSView } from "./panels";
 import type { Battle } from "./battle";
-import { Dex, TL } from "./battle-dex";
+import { TL } from "./battle-dex";
 import { BattleLog } from "./battle-log"; // optional
 
 window.addEventListener('dragover', e => {
@@ -31,7 +31,8 @@ export class PSHeader extends preact.Component {
 
 		const favicon = document.querySelector<HTMLLinkElement>('#dynamic-favicon');
 		if (!favicon) return;
-		favicon.href = `${Dex.resourcePrefix}${notifying ? 'favicon-notify.ico' : 'favicon.ico'}`;
+		// PLC-PATCH: favicons live in the self-hosted client root
+		favicon.href = `/${notifying ? 'favicon-notify.ico' : 'favicon.ico'}`;
 		this.faviconNotifying = notifying;
 	};
 	static toggleMute = (e: Event) => {
@@ -251,7 +252,7 @@ export class PSHeader extends preact.Component {
 			<div class="scrollable-part">
 				<img
 					class="logo"
-					src={`https://${Config.routes.client}/iconbeta.png`}
+					src="/iconbeta.png"
 					alt="Pokémon Showdown! (beta)"
 					width="50" height="50"
 				/>
@@ -310,7 +311,7 @@ export class PSHeader extends preact.Component {
 					<li>
 						<img
 							class="logo"
-							src={`https://${Config.routes.client}/iconbeta.png`}
+							src="/iconbeta.png"
 							alt="Pokémon Showdown! (beta)"
 							width="48" height="48"
 						/>

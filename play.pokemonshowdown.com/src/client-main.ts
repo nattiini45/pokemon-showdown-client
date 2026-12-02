@@ -59,6 +59,10 @@ export interface PSConfig {
 	translationCachebuster?: string;
 	whitelist?: string[];
 	testclient?: boolean;
+	// PLC-PATCH: hotlinked asset host (D4) and AGPLv3 source attribution (D3)
+	assetHost?: string;
+	sourceRepo?: string;
+	sourceCommit?: string;
 }
 export declare const Config: PSConfig;
 

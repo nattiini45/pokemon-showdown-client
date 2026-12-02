@@ -116,7 +116,8 @@ export const BattleSound = new class {
 		if (this.soundCache[url]) return this.soundCache[url];
 		try {
 			const sound = document.createElement('audio');
-			sound.src = `https://${Config.routes.client}/${url}`;
+			// PLC-PATCH: Decision D4 hotlinks audio from Config.assetHost (play.pokemonshowdown.com)
+			sound.src = `https://${Config.assetHost || Config.routes.client}/${url}`;
 			sound.volume = this.effectVolume / 100;
 			this.soundCache[url] = sound;
 			return sound;

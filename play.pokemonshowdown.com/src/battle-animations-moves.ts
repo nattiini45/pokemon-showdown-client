@@ -1534,7 +1534,8 @@ export const BattleMoveAnims: AnimTable = {
 	orderup: {
 		anim(scene, [attacker, defender]) {
 			const tatsugiriSprite = {
-				url: `https://${Config.routes.client}/sprites/gen5/tatsugiri${['-droopy', '-stretchy', ''][Math.floor(Math.random() * 3)]}.png`,
+				// PLC-PATCH: Decision D4 hotlinks sprites from Config.assetHost
+				url: `https://${Config.assetHost || Config.routes.client}/sprites/gen5/tatsugiri${['-droopy', '-stretchy', ''][Math.floor(Math.random() * 3)]}.png`,
 				w: 96,
 				h: 96,
 			};

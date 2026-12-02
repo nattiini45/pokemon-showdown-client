@@ -38,11 +38,14 @@ function readOptionalFile(filename) {
 process.stdout.write("Updating version... ");
 
 let version = JSON.parse(fs.readFileSync('package.json', UTF8)).version;
+// PLC-PATCH: capture full commit SHA for AGPLv3 Source link and index.html meta tag
+let sourceCommit = '';
 try {
 	let commit = child_process.execSync('git rev-parse HEAD', {
 		stdio: ['ignore', 'pipe', 'ignore'],
 	});
 	const head = ('' + commit).trim();
+	sourceCommit = head;
 	commit = child_process.execSync('git merge-base origin/master HEAD', {
 		stdio: ['ignore', 'pipe', 'ignore'],
 	});
@@ -67,6 +70,7 @@ const translationCachebuster = (() => {
 const autoconfigRegex = new RegExp(`${escapeRegex(AUTOCONFIG_START)}[^]+${escapeRegex(AUTOCONFIG_END)}`);
 const autoconfig = `${AUTOCONFIG_START}
 Config.version = ${JSON.stringify(version)};
+Config.sourceCommit = ${JSON.stringify(sourceCommit)};
 Config.translationCachebuster = ${JSON.stringify(translationCachebuster)};
 
 Config.routes = {
@@ -274,6 +278,19 @@ if (indexTestContents) {
 indexOldContents = indexOldContents.replace(/<!-- config\/head-custom\.html -->/g, () => customHead);
 indexNewContents = indexNewContents.replace(/<!-- config\/head-custom\.html -->/g, () => customHead);
 
+// PLC-PATCH: inject build commit meta tag and visible AGPLv3 Source link
+const plcSourceRepo = 'https://github.com/nattiini45/pokemon-showdown-client';
+const plcCommitMeta = sourceCommit ? `<meta name="plc-client-commit" content="${sourceCommit}" />` : '';
+const plcSourceHref = sourceCommit ? `${plcSourceRepo}/tree/${sourceCommit}` : plcSourceRepo;
+const plcSourceLabel = sourceCommit ? `Source (${sourceCommit.slice(0, 7)})` : 'Source';
+const plcSourceLink = ` | <a href="${plcSourceHref}" target="_blank" rel="noopener">${plcSourceLabel}</a>`;
+const injectPlcMeta = html => html
+	.replace('<!-- plc-client-commit -->', plcCommitMeta)
+	.replace('<!-- plc-source-link -->', plcSourceLink);
+
+indexOldContents = injectPlcMeta(indexOldContents);
+indexNewContents = injectPlcMeta(indexNewContents);
+
 fs.writeFileSync('play.pokemonshowdown.com/caches/index-old.html', indexOldContents);
 if (indexTestContents) {
 	fs.writeFileSync('play.pokemonshowdown.com/caches/index-test.html', indexTestContents);
@@ -281,6 +298,8 @@ if (indexTestContents) {
 	fs.rmSync('play.pokemonshowdown.com/caches/index-test.html', { force: true });
 }
 fs.writeFileSync('play.pokemonshowdown.com/caches/index-new.html', indexNewContents);
+// PLC-PATCH: write static index.html for Caddy file_server root
+fs.writeFileSync('play.pokemonshowdown.com/index.html', indexNewContents);
 fs.writeFileSync('play.pokemonshowdown.com/caches/crossprotocol.html', crossprotocolContents);
 fs.writeFileSync('play.pokemonshowdown.com/js/replay-embed.js', replayEmbedContents);
 

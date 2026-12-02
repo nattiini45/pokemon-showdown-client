@@ -479,6 +479,9 @@ export const Dex = new class implements ModdedDex {
 	pokeballs: string[] | null = null;
 
 	resourcePrefix = (() => {
+		// PLC-PATCH: Decision D4 hotlinks sprites over HTTPS from Config.assetHost (play.pokemonshowdown.com)
+		const assetHost = window.Config?.assetHost;
+		if (assetHost) return `https://${assetHost}/`;
 		let prefix = '';
 		if (window.document?.location?.protocol !== 'http:') prefix = 'https:';
 		return `${prefix}//${window.Config ? Config.routes.client : 'play.pokemonshowdown.com'}/`;
@@ -897,7 +900,8 @@ export const Dex = new class implements ModdedDex {
 			document.getElementsByTagName('body')[0].appendChild(el);
 		});
 		const cachebuster = Config.translationCachebuster ? `?${Config.translationCachebuster}` : '';
-		const textURL = Config.testclient ? `data/text/${lang}.js` : `${this.resourcePrefix}data/text/${lang}.js`;
+		// PLC-PATCH: translations are served from the self-hosted client root
+		const textURL = Config.testclient ? `data/text/${lang}.js` : `/data/text/${lang}.js`;
 		let loading = loadScript(textURL + cachebuster);
 		if (Config.testclient) {
 			loading = loading.catch(() =>
