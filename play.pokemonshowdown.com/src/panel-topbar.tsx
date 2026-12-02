@@ -11,7 +11,7 @@
 
 import preact from "../js/lib/preact";
 import {
-	NARROW_MODE_HEADER_WIDTH, PS, type PSRoom, type RoomID, VERTICAL_HEADER_WIDTH,
+	Config, NARROW_MODE_HEADER_WIDTH, PS, type PSRoom, type RoomID, VERTICAL_HEADER_WIDTH,
 } from "./client-main";
 import { PSView } from "./panels";
 import type { Battle } from "./battle";
@@ -235,7 +235,9 @@ export class PSHeader extends preact.Component {
 			return <button class="button" disabled><em>{TL`Connecting...`}</em></button>;
 		}
 		if (!PS.user.named) {
-			return <a class="button" href="login">{TL`[Choose name]`}</a>;
+			return <a class="button" href="login">
+				{Config.assertionUrl ? 'Sign in with PokéTools' : TL`[Choose name]`}
+			</a>;
 		}
 		const userColor = window.BattleLog && `color:${PS.user.away ? '#888' : BattleLog.usernameColor(PS.user.userid)}`;
 		return <span class="username" style={userColor}>

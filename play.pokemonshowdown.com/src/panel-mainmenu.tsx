@@ -119,6 +119,11 @@ export class MainMenuRoom extends PSRoom {
 		case 'challstr': {
 			const [, challstr] = args;
 			PS.user.challstr = challstr;
+			// PLC-PATCH (Step 2.5): Auto-login via PokéTools SSO bridge
+			if (Config.assertionUrl) {
+				void PS.user.loginWithPoketools();
+				return true;
+			}
 			PSLoginServer.query(
 				'upkeep', { challstr }
 			).then(res => {

@@ -499,7 +499,7 @@
 				buf += '<p><input name="statustext" />';
 				buf += '<button class="button" name="editstatus"><i class="fa fa-pencil"></i></button></p>';
 			}
-			if (app.user.get('named')) {
+			if (!Config.assertionUrl && app.user.get('named')) {
 				var registered = app.user.get('registered');
 				if (registered && (registered.userid === app.user.get('userid'))) {
 					buf += '<p><button class="button" name="changepassword">Password...</button></p>';

@@ -447,8 +447,60 @@ export class PSStorage {
 
 PSConnection.connect();
 
+export interface PoketoolsAssertionResponse {
+	status: number;
+	data: {
+		assertion?: string,
+		username?: string,
+		userid?: string,
+		error?: string,
+		code?: string,
+	} | null;
+}
+
 export const PSLoginServer = new class {
+	// PLC-PATCH (Step 2.5): XHR helper with credentials for PokéTools POST /api/showdown/assertion
+	postPoketoolsAssertion(challstr: string, userid?: string): Promise<PoketoolsAssertionResponse> {
+		return new Promise(resolve => {
+			if (!Config.assertionUrl) {
+				resolve({ status: 0, data: null });
+				return;
+			}
+			const xhr = new XMLHttpRequest();
+			xhr.open('POST', Config.assertionUrl, true);
+			xhr.withCredentials = true;
+			xhr.setRequestHeader('Content-Type', 'application/json');
+			xhr.onreadystatechange = function () {
+				if (xhr.readyState !== 4) return;
+				let parsed = null;
+				try {
+					parsed = xhr.responseText ? JSON.parse(xhr.responseText) : null;
+				} catch {}
+				resolve({ status: xhr.status, data: parsed });
+			};
+			xhr.onerror = function () {
+				resolve({ status: 0, data: null });
+			};
+			const payload: Record<string, string> = { challstr };
+			if (userid) payload.userid = userid;
+			xhr.send(JSON.stringify(payload));
+		});
+	}
 	rawQuery(act: string, data: PostData): Promise<string | null> {
+		// PLC-PATCH (Step 2.5): Route getassertion through PokéTools assertion bridge;
+		// suppress other legacy action.php calls (upkeep/getteams/etc.) on self-hosted SSO.
+		if (Config.assertionUrl) {
+			if (act !== 'getassertion') return Promise.resolve(null);
+			return this.postPoketoolsAssertion(
+				String(data.challstr || ''),
+				data.userid ? String(data.userid) : undefined
+			).then(res => {
+				if (res.status >= 200 && res.status < 300 && res.data?.assertion) {
+					return String(res.data.assertion);
+				}
+				return ';;' + (res.data?.error || 'Sign in with PokéTools to log in.');
+			}).catch(() => null);
+		}
 		// commenting out because for some reason this is working in Chrome????
 		// if (location.protocol === 'file:') {
 		// 	alert("Sorry, login server queries don't work in the testclient. To log in, see README.md to set up testclient-key.js");

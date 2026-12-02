@@ -266,7 +266,11 @@ class UserPanel extends PSRoomPanel<UserRoom> {
 				buttonbar.push(
 					<hr />,
 					<p class="buttonbar" style="text-align: right">
-						<button class="button" data-href="login"><i class="fa fa-pencil" aria-hidden></i> {TL`[Change name]`}</button> {}
+						{!Config.assertionUrl && <>
+							<button class="button" data-href="login">
+								<i class="fa fa-pencil" aria-hidden></i> {TL`[Change name]`}
+							</button> {}
+						</>}
 						<button class="button" data-cmd="/logout"><i class="fa fa-power-off" aria-hidden></i> {TL`[Log out]`}</button>
 					</p>
 				);
@@ -741,7 +745,7 @@ class OptionsPanel extends PSRoomPanel {
 				<button class="button" data-href="avatars">{TL`[Avatar...]`}</button>
 			</p>
 
-			{PS.user.named && (PS.user.registered?.userid === PS.user.userid ?
+			{!Config.assertionUrl && PS.user.named && (PS.user.registered?.userid === PS.user.userid ?
 				<button className="button" data-href="changepassword">{TL`[Password...]`}</button> :
 				<button className="button" data-href="register">{TL`[Register]`}</button>)}
 
@@ -893,10 +897,16 @@ class OptionsPanel extends PSRoomPanel {
 			</p>
 			<hr />
 			{PS.user.named ? <p class="buttonbar" style="text-align: right">
-				<button class="button" data-href="login"><i class="fa fa-pencil" aria-hidden></i> {TL`[Change name]`}</button> {}
+				{!Config.assertionUrl && <>
+					<button class="button" data-href="login">
+						<i class="fa fa-pencil" aria-hidden></i> {TL`[Change name]`}
+					</button> {}
+				</>}
 				<button class="button" data-cmd="/logout"><i class="fa fa-power-off" aria-hidden></i> {TL`[Log out]`}</button>
 			</p> : <p class="buttonbar" style="text-align: right">
-				<button class="button" data-href="login"><i class="fa fa-pencil" aria-hidden></i> {TL`[Choose name]`}</button>
+				<button class="button" data-href="login">
+					<i class="fa fa-pencil" aria-hidden></i> {Config.assertionUrl ? 'Sign in with PokéTools' : TL`[Choose name]`}
+				</button>
 			</p> }
 		</div></PSPanelWrapper>;
 	}
@@ -990,6 +1000,53 @@ class LoginPanel extends PSRoomPanel {
 	override render() {
 		const room = this.props.room;
 		const loginState = room.args as PSLoginState;
+		// PLC-PATCH (Step 2.5): PokéTools SSO login panel (no local password/register UI)
+		if (Config.assertionUrl) {
+			const signInHref = Config.signInUrl || 'https://plc-toolkit.com/auth/signin?callbackUrl=/showdown';
+			const settingsHref = Config.profileSettingsUrl || 'https://plc-toolkit.com/settings';
+			return <PSPanelWrapper room={room} width={300}><div class="pad">
+				<h3>{TL`[Log in]`}</h3>
+				{loginState?.error && <p class="error">{loginState.error}</p>}
+				{!loginState?.error && !PS.user.named && <p>
+					Sign in with your PokéTools account to battle under your linked Showdown username.
+				</p>}
+				{PS.user.named && <p>
+					Signed in as <strong>{PS.user.name}</strong>.
+				</p>}
+				<p class="buttonbar">
+					{PS.user.loggingIn ? (
+						<button disabled class="cur">{TL`Logging in...`}</button>
+					) : loginState?.needsPoketoolsSignIn ? (
+						<>
+							<a class="button" href={signInHref} target="_top" rel="noopener">
+								<strong>Sign in with PokéTools</strong>
+							</a> {}
+							<button type="button" class="button" onClick={() => void PS.user.loginWithPoketools()}>
+								Retry
+							</button> {}
+							<button type="button" name="closeRoom" class="button">{TL`[Cancel]`}</button>
+						</>
+					) : loginState?.needsProfileSettings ? (
+						<>
+							<a class="button" href={settingsHref} target="_top" rel="noopener">
+								<strong>Open PokéTools settings</strong>
+							</a> {}
+							<button type="button" class="button" onClick={() => void PS.user.loginWithPoketools()}>
+								Retry
+							</button> {}
+							<button type="button" name="closeRoom" class="button">{TL`[Cancel]`}</button>
+						</>
+					) : (
+						<>
+							<button type="button" class="button" onClick={() => void PS.user.loginWithPoketools()}>
+								<strong>Sign in with PokéTools</strong>
+							</button> {}
+							<button type="button" name="closeRoom" class="button">{TL`[Cancel]`}</button>
+						</>
+					)}
+				</p>
+			</div></PSPanelWrapper>;
+		}
 		return <PSPanelWrapper room={room} width={280}><div class="pad">
 			<h3>{TL`[Log in]`}</h3>
 			<form onSubmit={this.handleSubmit}>

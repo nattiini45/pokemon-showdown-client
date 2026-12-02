@@ -288,6 +288,35 @@ function toId() {
 
 			if (this.get('userid') !== userid) {
 				var self = this;
+				// PLC-PATCH (Step 2.5): Route getassertion through PokéTools assertion bridge
+				if (Config.assertionUrl) {
+					var xhr = new XMLHttpRequest();
+					xhr.open('POST', Config.assertionUrl, true);
+					xhr.withCredentials = true;
+					xhr.setRequestHeader('Content-Type', 'application/json');
+					xhr.onreadystatechange = function () {
+						if (xhr.readyState !== 4) return;
+						var data = null;
+						try {
+							data = xhr.responseText ? JSON.parse(xhr.responseText) : null;
+						} catch (e) {}
+						if (xhr.status >= 200 && xhr.status < 300 && data && data.assertion) {
+							var cleanName = (data.username || name).replace(/[\|,;]+/g, '');
+							self.set('registered', { username: cleanName, userid: toUserid(cleanName) });
+							self.finishRename(cleanName, data.assertion);
+						} else if (xhr.status === 401) {
+							var signInHref = Config.signInUrl || 'https://plc-toolkit.com/auth/signin?callbackUrl=/showdown';
+							app.addPopupMessage('Sign in with PokéTools first: ' + signInHref);
+						} else {
+							self.finishRename(name, ';;' + ((data && data.error) || 'Could not sign in with PokéTools.'));
+						}
+					};
+					xhr.onerror = function () {
+						app.addPopupMessage('Could not reach PokéTools to sign in.');
+					};
+					xhr.send(JSON.stringify({ challstr: this.challstr, userid: userid }));
+					return;
+				}
 				$.post(this.getActionPHP(), {
 					act: 'getassertion',
 					userid: userid,
@@ -342,6 +371,34 @@ function toId() {
 				 */
 				this.challstr = challstr;
 				var self = this;
+				// PLC-PATCH (Step 2.5): Auto-login via PokéTools SSO bridge
+				if (Config.assertionUrl) {
+					var xhr = new XMLHttpRequest();
+					xhr.open('POST', Config.assertionUrl, true);
+					xhr.withCredentials = true;
+					xhr.setRequestHeader('Content-Type', 'application/json');
+					xhr.onreadystatechange = function () {
+						if (xhr.readyState !== 4) return;
+						var data = null;
+						try {
+							data = xhr.responseText ? JSON.parse(xhr.responseText) : null;
+						} catch (e) {}
+						self.loaded = true;
+						if (xhr.status >= 200 && xhr.status < 300 && data && data.assertion && data.username) {
+							var cleanName = data.username.replace(/[\|,;]+/g, '');
+							self.set('registered', { username: cleanName, userid: toUserid(cleanName) });
+							self.finishRename(cleanName, data.assertion);
+						} else {
+							app.topbar.updateUserbar();
+						}
+					};
+					xhr.onerror = function () {
+						self.loaded = true;
+						app.topbar.updateUserbar();
+					};
+					xhr.send(JSON.stringify({ challstr: this.challstr }));
+					return;
+				}
 				$.post(this.getActionPHP(), {
 					act: 'upkeep',
 					challstr: this.challstr

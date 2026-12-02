@@ -28,7 +28,39 @@ Config.assetHost = 'play.pokemonshowdown.com';
 // Decision D3 (AGPLv3): visible Source link in the main menu footer.
 Config.sourceRepo = 'https://github.com/nattiini45/pokemon-showdown-client';
 
+// PLC-PATCH (Step 2.5): PokéTools SSO login assertion bridge.
+// On localhost/127.0.0.1 only, `?plcApi=http://localhost:3000` overrides the API origin for local testing.
+(function () {
+	var apiOrigin = 'https://plc-toolkit.com';
+	if (typeof location !== 'undefined' && (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname.slice(-10) === '.localhost')) {
+		try {
+			var params = new URLSearchParams(location.search);
+			var override = params.get('plcApi');
+			if (override && /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|[a-z0-9-]+\.localhost)(:\d+)?$/i.test(override)) {
+				apiOrigin = override;
+			}
+		} catch (e) {}
+	}
+	Config.assertionUrl = apiOrigin + '/api/showdown/assertion';
+	Config.signInUrl = apiOrigin + '/auth/signin?callbackUrl=/showdown';
+	Config.profileSettingsUrl = apiOrigin + '/settings';
+})();
+
 Config.roomsFirstOpenScript = function () {
 };
 
 Config.customcolors = {};
+/*** Begin automatically generated configuration ***/
+Config.version = "0.11.2 (348abde4)";
+Config.sourceCommit = "348abde411cfb0112863b14e2048a733f0e79b31";
+Config.translationCachebuster = "b3c670c0";
+
+Config.routes = {
+	root: 'plc-toolkit.com',
+	client: 'showdown.plc-toolkit.com',
+	dex: 'dex.pokemonshowdown.com',
+	replays: 'replay.pokemonshowdown.com',
+	users: 'pokemonshowdown.com/users',
+	teams: 'teams.pokemonshowdown.com',
+};
+/*** End automatically generated configuration ***/

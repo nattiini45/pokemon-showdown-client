@@ -59,10 +59,13 @@ export interface PSConfig {
 	translationCachebuster?: string;
 	whitelist?: string[];
 	testclient?: boolean;
-	// PLC-PATCH: hotlinked asset host (D4) and AGPLv3 source attribution (D3)
+	// PLC-PATCH: hotlinked asset host (D4), AGPLv3 source attribution (D3), and PokéTools SSO (Step 2.5)
 	assetHost?: string;
 	sourceRepo?: string;
 	sourceCommit?: string;
+	assertionUrl?: string;
+	signInUrl?: string;
+	profileSettingsUrl?: string;
 }
 export declare const Config: PSConfig;
 
@@ -669,7 +672,16 @@ class PSTeams extends PSStreamModel<'team' | 'format'> {
  * User
  *********************************************************************/
 
-export type PSLoginState = { error?: string, success?: true, name?: string, needsPassword?: true, needsGoogle?: true };
+export type PSLoginState = {
+	error?: string,
+	success?: true,
+	name?: string,
+	needsPassword?: true,
+	needsGoogle?: true,
+	needsPoketoolsSignIn?: true,
+	needsProfileSettings?: true,
+	errorCode?: string,
+};
 class PSUser extends PSStreamModel<PSLoginState | null> {
 	name = "";
 	group = '';
@@ -728,6 +740,10 @@ class PSUser extends PSStreamModel<PSLoginState | null> {
 		return name.trim();
 	}
 	changeName(name: string) {
+		if (Config.assertionUrl) {
+			void this.loginWithPoketools(toID(name) || undefined);
+			return;
+		}
 		name = this.validateName(name);
 		const userid = toID(name);
 		if (!userid) {
@@ -747,6 +763,45 @@ class PSUser extends PSStreamModel<PSLoginState | null> {
 		).then(res => {
 			this.handleAssertion(name, res);
 			this.updateRegExp();
+		});
+	}
+	// PLC-PATCH (Step 2.5): PokéTools SSO login via POST /api/showdown/assertion
+	loginWithPoketools(requestedUserid?: string): Promise<void> {
+		if (!Config.assertionUrl || !this.challstr) return Promise.resolve();
+		this.loggingIn = requestedUserid || 'PokéTools';
+		this.update(null);
+		return PSLoginServer.postPoketoolsAssertion(this.challstr, requestedUserid).then(res => {
+			const data = res.data;
+			if (res.status >= 200 && res.status < 300 && data?.assertion && data?.username) {
+				const cleanName = data.username.replace(/[|,;]+/g, '').trim();
+				this.registered = { name: cleanName, userid: toID(cleanName) };
+				this.initializing = false;
+				this.handleAssertion(cleanName, data.assertion);
+				this.updateRegExp();
+				this.update({ success: true });
+				return;
+			}
+
+			this.loggingIn = null;
+			this.initializing = false;
+			if (res.status === 401) {
+				this.updateLogin({
+					error: 'Sign in with PokéTools to play on this server.',
+					needsPoketoolsSignIn: true,
+					errorCode: data?.code,
+				});
+				return;
+			}
+			const needsSettings =
+				data?.code === 'showdown_name_missing' || data?.code === 'showdown_name_invalid';
+			this.updateLogin({
+				error: data?.error || (res.status === 0 ?
+					'Could not reach PokéTools to sign in. Please try again.' :
+					'Could not sign in with PokéTools.'),
+				needsPoketoolsSignIn: res.status === 0 ? true : undefined,
+				needsProfileSettings: needsSettings ? true : undefined,
+				errorCode: data?.code,
+			});
 		});
 	}
 	changeNameWithPassword(name: string, password: string, special: PSLoginState = { needsPassword: true }) {
