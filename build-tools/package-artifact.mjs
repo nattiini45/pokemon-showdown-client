@@ -130,7 +130,11 @@ try {
 	);
 	for (const extraCfg of ['colors.json', 'coil.json']) {
 		const src = path.join(ROOT, 'config', extraCfg);
-		if (fs.existsSync(src)) fs.copyFileSync(src, path.join(stageDir, 'config', extraCfg));
+		if (fs.existsSync(src)) {
+			fs.copyFileSync(src, path.join(stageDir, 'config', extraCfg));
+		} else if (extraCfg === 'colors.json') {
+			fs.writeFileSync(path.join(stageDir, 'config', extraCfg), '{}\n', 'utf8');
+		}
 	}
 
 	// Include LICENSE and commit marker in the release root
