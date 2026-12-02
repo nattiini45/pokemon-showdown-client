@@ -15,6 +15,7 @@ npm-debug.log
 /vendor/
 /caches/
 /.caches/
+/dist/
 
 /api/.dist/
 /api/.eslintcache
