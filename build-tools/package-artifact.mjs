@@ -77,6 +77,7 @@ try {
 	run(process.execPath, ['./build-tools/build-commands']);
 	run(process.execPath, ['./build-tools/update', 'full']);
 	run('bash', ['./build-tools/showdex/build.sh']);
+	run('bash', ['./build-tools/showdownplus/build.sh']);
 
 	const playDir = path.join(ROOT, 'play.pokemonshowdown.com');
 
@@ -93,6 +94,11 @@ try {
 	for (const file of ['main.js', 'LICENSE', 'SOURCE.txt']) {
 		if (!fs.existsSync(path.join(playDir, 'showdex', file))) {
 			throw new Error(`Showdex build is missing showdex/${file}`);
+		}
+	}
+	for (const file of ['page-loader.js', 'page.js', 'config.js', 'LICENSE', 'SOURCE.txt', 'PORTING.md']) {
+		if (!fs.existsSync(path.join(playDir, 'showdownplus', file))) {
+			throw new Error(`Showdown+ install is missing showdownplus/${file}`);
 		}
 	}
 
@@ -122,7 +128,7 @@ try {
 	}
 
 	// Copy static directories
-	for (const dir of ['js', 'data', 'style', 'fx', 'showdex']) {
+	for (const dir of ['js', 'data', 'style', 'fx', 'showdex', 'showdownplus']) {
 		fs.cpSync(path.join(playDir, dir), path.join(stageDir, dir), { recursive: true });
 	}
 

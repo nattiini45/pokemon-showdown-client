@@ -66,6 +66,7 @@ https://psim.us/dev
 					<a href="//dex.pokemonshowdown.com/" target="_blank">Pok&eacute;dex</a> | <a href="//replay.pokemonshowdown.com/" target="_blank">Replays</a> | <a href="http://smogon.com/forums/" target="_blank">Forum</a><br />
 					<a href="//pokemonshowdown.com/rules" target="_blank">Rules</a> | <a href="//pokemonshowdown.com/credits" target="_blank">Credits</a> | <a href="//pokemonshowdown.com/privacy" target="_blank">Privacy</a><!-- plc-source-link --><br />
 					Damage calc: <a href="https://github.com/doshidak/showdex" target="_blank" rel="noopener">Showdex</a> (<a href="/showdex/LICENSE" target="_blank" rel="noopener">AGPL-3.0</a>)
+					<span id="plc-showdownplus-credit" hidden><br />HD renders: <a href="https://github.com/JxstMichie/PokemonShowdownPlus" target="_blank" rel="noopener">Showdown+ by JxstMichie</a> (<a href="/showdownplus/LICENSE" target="_blank" rel="noopener">PolyForm Noncommercial</a>) | <a href="#" id="plc-showdownplus-toggle">Turn off</a></span>
 				</small>
 			</div>
 		</div>
@@ -152,5 +153,26 @@ https://psim.us/dev
 	<script defer src="/js/client-endload.js?"></script>
 	<!-- PLC-PATCH: Showdex damage calculator (AGPL-3.0), loaded after every client script -->
 	<script defer src="/showdex/main.js"></script>
+	<!-- PLC-PATCH: Showdown+ HD sprites (PolyForm Noncommercial, separate module in /showdownplus/), gated by Config.showdownPlus -->
+	<script>
+		document.addEventListener('DOMContentLoaded', function () {
+			var credit = document.getElementById('plc-showdownplus-credit');
+			var toggle = document.getElementById('plc-showdownplus-toggle');
+			if (!credit || !toggle || !window.Config || Config.showdownPlus !== true) return;
+			var off = false;
+			try { off = localStorage.getItem('showdownplus') === 'off'; } catch (e) {}
+			credit.hidden = false;
+			toggle.textContent = off ? 'Turn on' : 'Turn off';
+			toggle.onclick = function (e) {
+				e.preventDefault();
+				try {
+					if (off) localStorage.removeItem('showdownplus');
+					else localStorage.setItem('showdownplus', 'off');
+				} catch (err) {}
+				location.reload();
+			};
+		});
+	</script>
+	<script defer src="/showdownplus/page-loader.js"></script>
 
 </body></html>

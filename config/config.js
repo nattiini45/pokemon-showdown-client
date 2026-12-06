@@ -25,6 +25,10 @@ Config.defaultserver = {
 // while client scripts, styles, fx, and data are served from showdown.plc-toolkit.com.
 Config.assetHost = 'play.pokemonshowdown.com';
 
+// Showdown+ HD sprites (/showdownplus/, PolyForm Noncommercial, renders load from the
+// author's GitHub repositories). Set to false to switch it off for everyone without a rebuild.
+Config.showdownPlus = true;
+
 // Decision D3 (AGPLv3): visible Source link in the main menu footer.
 Config.sourceRepo = 'https://github.com/nattiini45/pokemon-showdown-client';
 
