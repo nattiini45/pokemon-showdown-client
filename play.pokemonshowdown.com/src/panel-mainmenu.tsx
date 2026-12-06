@@ -822,6 +822,11 @@ class MainMenuPanel extends PSRoomPanel<MainMenuRoom> {
 								Source{Config.sourceCommit ? ` (${Config.sourceCommit.slice(0, 7)})` : ''}
 							</a></>
 						)}
+						{/* PLC-PATCH: Showdex credit and licence */}
+						<br />
+						Damage calc: <a href="https://github.com/doshidak/showdex" target="_blank" rel="noopener">Showdex</a> (<a
+							href="/showdex/LICENSE" target="_blank" rel="noopener"
+						>AGPL-3.0</a>)
 					</small>
 					<CCPAIntercept />
 				</div>

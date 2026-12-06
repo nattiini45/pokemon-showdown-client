@@ -1,0 +1,145 @@
+diff --git a/src/pages/Calcdex/CalcdexBootstrappable.ts b/src/pages/Calcdex/CalcdexBootstrappable.ts
+index b577cce3..64047694 100644
+--- a/src/pages/Calcdex/CalcdexBootstrappable.ts
++++ b/src/pages/Calcdex/CalcdexBootstrappable.ts
+@@ -26,7 +26,7 @@ import {
+ import { calcBattleCalcdexNonce } from '@showdex/utils/calc';
+ import { clamp, formatId } from '@showdex/utils/core';
+ import { logger, wtf } from '@showdex/utils/debug';
+-import { detectGenFromFormat } from '@showdex/utils/dex';
++import { resolveBattleFormat } from '@showdex/utils/dex';
+ import { detectClassicHost } from '@showdex/utils/host';
+ import { BootdexBootstrappable } from '../Bootdex/BootdexBootstrappable';
+ 
+@@ -161,7 +161,7 @@ export const MixinCalcdexBootstrappable = <
+         battleNonce: initNonce,
+         gen: this.battle.gen as GenerationNum,
+         // format: battleId.split('-')?.[1], // update (2024/01/22): on smogtours, it's 'battle-smogtours-gen9ou-...' lmao
+-        format: battleId.split('-').find((p) => detectGenFromFormat(p)),
++        format: resolveBattleFormat(this.battle),
+         gameType: this.battle.gameType === 'doubles' ? 'Doubles' : 'Singles',
+         turn: clamp(0, this.battle.turn || 0),
+         active: !this.battle.ended,
+@@ -485,7 +485,7 @@ export const MixinCalcdexBootstrappable = <
+         return void this.endTimer('(no server mon)', myPokemon, this.battle);
+       }
+ 
+-      const format = this.battle.id.split('-').find((part) => detectGenFromFormat(part));
++      const format = resolveBattleFormat(this.battle);
+ 
+       if (!format) {
+         return void this.endTimer('(bad format)', format, this.battle);
+diff --git a/src/utils/dex/index.ts b/src/utils/dex/index.ts
+index 203127fc..0842fa03 100644
+--- a/src/utils/dex/index.ts
++++ b/src/utils/dex/index.ts
+@@ -38,3 +38,4 @@ export * from './shouldIgnoreItem';
+ export * from './toggleableAbility';
+ export * from './convertStatPoints';
+ export * from './isMegaStone';
++export * from './resolveBattleFormat';
+diff --git a/src/utils/dex/resolveBattleFormat.test.ts b/src/utils/dex/resolveBattleFormat.test.ts
+new file mode 100644
+index 00000000..6d86f7bb
+--- /dev/null
++++ b/src/utils/dex/resolveBattleFormat.test.ts
+@@ -0,0 +1,26 @@
++import { describe, expect, it } from 'vitest';
++import { resolveBattleFormat } from './resolveBattleFormat';
++
++describe('resolveBattleFormat()', () => {
++  it('uses the gen-prefixed battle ID part', () => {
++    expect(resolveBattleFormat({ id: 'battle-gen9ou-123', gen: 9, tier: '[Gen 9] OU' })).toBe('gen9ou');
++    expect(resolveBattleFormat({ id: 'battle-smogtours-gen9uu-1', gen: 9 })).toBe('gen9uu');
++  });
++
++  it('falls back to the closest Smogon format for custom formats', () => {
++    expect(resolveBattleFormat({ id: 'battle-plcgen9nationaldexv1-1', gen: 9, tier: '[PLC] Gen 9 National Dex v1' })).toBe('gen9nationaldex');
++    expect(resolveBattleFormat({ id: 'battle-plccoreligafullruv1-1', gen: 9, tier: '[PLC] Core Liga (Full RU) v1' })).toBe('gen9ru');
++    expect(resolveBattleFormat({
++      id: 'battle-plcwichtelcupv1-1',
++      gen: 9,
++      tier: '[PLC] Wichtelcup v1',
++      rules: { 'Standard NatDex: Species Clause, Sleep Clause Mod': 1 },
++    })).toBe('gen9nationaldex');
++    expect(resolveBattleFormat({ id: 'battle-plcwichtelcupv1-1', gen: 9, tier: '[PLC] Wichtelcup v1' })).toBe('gen9ou');
++    expect(resolveBattleFormat({ id: 'battle-plcdoublesv1-1', gen: 9, tier: '[PLC] Doubles v1', gameType: 'doubles' })).toBe('gen9doublesou');
++  });
++
++  it('returns null without enough information', () => {
++    expect(resolveBattleFormat({ id: 'battle-plcfoo-1' })).toBeNull();
++  });
++});
+diff --git a/src/utils/dex/resolveBattleFormat.ts b/src/utils/dex/resolveBattleFormat.ts
+new file mode 100644
+index 00000000..0d4e9776
+--- /dev/null
++++ b/src/utils/dex/resolveBattleFormat.ts
+@@ -0,0 +1,67 @@
++import { type GenerationNum } from '@smogon/calc';
++import { formatId } from '@showdex/utils/core';
++import { detectGenFromFormat } from './detectGenFromFormat';
++
++export interface ResolvableBattle {
++  id?: string;
++  gen?: number;
++  tier?: string;
++  gameType?: string;
++  rules?: Record<string, number>;
++}
++
++const NatDexTiers = ['ubers', 'uu', 'monotype', 'anythinggoes'];
++
++const TierWords = ['ubers', 'ou', 'uu', 'ru', 'nu', 'pu', 'zu', 'lc', 'monotype', 'anythinggoes', 'ag'];
++
++/**
++ * Resolves the Smogon format to use for a battle.
++ *
++ * * Uses the gen-prefixed part of the battle ID when there is one (e.g., `'gen9ou'` from `'battle-gen9ou-123'`).
++ * * Custom server formats whose IDs don't start with a gen (e.g., `'plcgen9nationaldexv1'` or `'plccoreligafullruv1'`)
++ *   fall back to the closest Smogon format, derived from what the server announced for the battle:
++ *   - gen from `battle.gen` (the `|gen|` line),
++ *   - National Dex when a `|rule|` names a NatDex rule or the format name says National Dex,
++ *   - Doubles from `battle.gameType`,
++ *   - tier from a standalone tier word in the format name (e.g., `'(Full RU)'` -> `'ru'`), else OU.
++ */
++export const resolveBattleFormat = (
++  battle: ResolvableBattle,
++): string => {
++  const parts = battle?.id?.split('-') || [];
++  const genful = parts.find((p) => detectGenFromFormat(p));
++
++  if (genful) {
++    return genful;
++  }
++
++  const name = battle?.tier || '';
++  const gen = (
++    detectGenFromFormat(formatId(name).replace(/^.*?(?=gen(10|\d))/, ''))
++      || battle?.gen
++  ) as GenerationNum;
++
++  if (!gen || !name) {
++    return null;
++  }
++
++  const ruleNames = Object.entries(battle?.rules || {}).filter(([, v]) => !!v).map(([r]) => r).map((r) => formatId(r.split(':')[0]));
++  const nameId = formatId(name);
++  const natdex = ruleNames.some((r) => r.includes('natdex') || r.includes('nationaldex'))
++    || nameId.includes('nationaldex')
++    || nameId.includes('natdex');
++
++  const words = name.toLowerCase().replace(/\[[^\]]*\]/g, ' ').split(/[^a-z0-9]+/).filter(Boolean);
++  const tierWord = TierWords.find((t) => words.includes(t));
++  const tier = tierWord === 'ag' ? 'anythinggoes' : tierWord;
++
++  if (battle?.gameType === 'doubles') {
++    return `gen${gen}${natdex ? 'nationaldexdoubles' : 'doublesou'}`;
++  }
++
++  if (natdex) {
++    return `gen${gen}nationaldex${NatDexTiers.includes(tier) ? tier : ''}`;
++  }
++
++  return `gen${gen}${tier || 'ou'}`;
++};
