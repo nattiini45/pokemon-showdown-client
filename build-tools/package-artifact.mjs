@@ -85,6 +85,11 @@ try {
 	if (!indexHtml.includes(`content="${fullSha}"`)) {
 		throw new Error(`Built index.html is missing plc-client-commit meta for ${fullSha}`);
 	}
+	for (const minidex of ['pokedex-mini.js', 'pokedex-mini-bw.js']) {
+		if (!indexHtml.includes(`src="https://play.pokemonshowdown.com/data/${minidex}"`)) {
+			throw new Error(`Built index.html must load data/${minidex} from play.pokemonshowdown.com`);
+		}
+	}
 	for (const file of ['main.js', 'LICENSE', 'SOURCE.txt']) {
 		if (!fs.existsSync(path.join(playDir, 'showdex', file))) {
 			throw new Error(`Showdex build is missing showdex/${file}`);

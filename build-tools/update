@@ -221,8 +221,16 @@ function getCachebuster(url, sourceDir) {
 	return `${Math.random()}`.slice(2, 10);
 }
 
+// PLC-PATCH: the sprite-dimension tables are served only by play.pokemonshowdown.com (Decision D4);
+// rewriting them to our own host makes them 404 and BattlePokemonSprites undefined.
+const MINIDEX_REMOTE_URLS = [
+	'https://play.pokemonshowdown.com/data/pokedex-mini.js',
+	'https://play.pokemonshowdown.com/data/pokedex-mini-bw.js',
+];
+
 function cachebust(contents, sourceDir) {
-	return contents.replace(URL_REGEX, (_, attr, url, urlQuery) => {
+	return contents.replace(URL_REGEX, (match, attr, url, urlQuery) => {
+		if (MINIDEX_REMOTE_URLS.includes(url)) return match;
 		if (urlQuery) url += '?' + getCachebuster(url, sourceDir);
 
 		for (const [routeDir, route] of ROUTE_DIRS) {
