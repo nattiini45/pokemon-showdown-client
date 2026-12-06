@@ -745,6 +745,21 @@ class MainMenuPanel extends PSRoomPanel<MainMenuRoom> {
 			)}
 		</TeamForm>;
 	}
+	static showdownPlusOff() {
+		try {
+			return localStorage.getItem('showdownplus') === 'off';
+		} catch {
+			return false;
+		}
+	}
+	toggleShowdownPlus = (e: Event) => {
+		e.preventDefault();
+		try {
+			if (MainMenuPanel.showdownPlusOff()) localStorage.removeItem('showdownplus');
+			else localStorage.setItem('showdownplus', 'off');
+		} catch {}
+		location.reload();
+	};
 	renderBackgroundCredit() {
 		const attrib = PSBackground.attrib;
 		if (!attrib) return null;
@@ -827,6 +842,15 @@ class MainMenuPanel extends PSRoomPanel<MainMenuRoom> {
 						Damage calc: <a href="https://github.com/doshidak/showdex" target="_blank" rel="noopener">Showdex</a> (<a
 							href="/showdex/LICENSE" target="_blank" rel="noopener"
 						>AGPL-3.0</a>)
+						{Config.showdownPlus === true && <>
+							{/* PLC-PATCH: Showdown+ credit, licence and per-browser off switch */}
+							<br />
+							HD renders: <a href="https://github.com/JxstMichie/PokemonShowdownPlus" target="_blank" rel="noopener">
+								Showdown+ by JxstMichie
+							</a> (<a href="/showdownplus/LICENSE" target="_blank" rel="noopener">PolyForm Noncommercial</a>) | <a
+								href="#" onClick={this.toggleShowdownPlus}
+							>{MainMenuPanel.showdownPlusOff() ? 'Turn on' : 'Turn off'}</a>
+						</>}
 					</small>
 					<CCPAIntercept />
 				</div>

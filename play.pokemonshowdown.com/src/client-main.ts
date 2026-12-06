@@ -63,6 +63,8 @@ export interface PSConfig {
 	assetHost?: string;
 	sourceRepo?: string;
 	sourceCommit?: string;
+	/** PLC-PATCH: loads the Showdown+ HD sprite module from /showdownplus/ when true */
+	showdownPlus?: boolean;
 	assertionUrl?: string;
 	signInUrl?: string;
 	profileSettingsUrl?: string;
