@@ -29,6 +29,32 @@ index b577cce3..64047694 100644
  
        if (!format) {
          return void this.endTimer('(bad format)', format, this.battle);
+diff --git a/src/redux/actions/syncBattle.ts b/src/redux/actions/syncBattle.ts
+index e32bf872..15a70a64 100644
+--- a/src/redux/actions/syncBattle.ts
++++ b/src/redux/actions/syncBattle.ts
+@@ -55,7 +55,7 @@ import {
+   env,
+   formatId,
+ } from '@showdex/utils/core';
+-import { detectLegacyGen, legalLockedFormat } from '@showdex/utils/dex';
++import { detectLegacyGen, legalLockedFormat, resolveBattleFormat } from '@showdex/utils/dex';
+ import { logger, runtimer } from '@showdex/utils/debug';
+ import { getAuthUsername } from '@showdex/utils/host';
+ import { flattenAlts, getPresetFormes, getTeamSheetPresets } from '@showdex/utils/presets';
+@@ -168,6 +168,12 @@ export const syncBattle = createAsyncThunk<CalcdexBattleState, SyncBattlePayload
+   // fully populated at CalcdexBootstrappable.initCalcdexState()
+   battleState.gameType = gameType === 'doubles' ? 'Doubles' : 'Singles';
+ 
++  // custom formats (e.g., 'battle-plcgen9nationaldexv1-1') resolve from the |tier| line, which may not
++  // have arrived yet at initCalcdexState()
++  if (!battleState.format) {
++    battleState.format = resolveBattleFormat(battle);
++  }
++
+   // check if the user hit the replay button
+   // (we'll use this value later to reset the Pokemon back to full health, kinda like a Pokemon Center,
+   // but not as exciting when you realize it's just `pokemon.hp = pokemon.maxhp` lol)
 diff --git a/src/utils/dex/index.ts b/src/utils/dex/index.ts
 index 203127fc..0842fa03 100644
 --- a/src/utils/dex/index.ts
@@ -40,10 +66,10 @@ index 203127fc..0842fa03 100644
 +export * from './resolveBattleFormat';
 diff --git a/src/utils/dex/resolveBattleFormat.test.ts b/src/utils/dex/resolveBattleFormat.test.ts
 new file mode 100644
-index 00000000..6d86f7bb
+index 00000000..0f227ce6
 --- /dev/null
 +++ b/src/utils/dex/resolveBattleFormat.test.ts
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,34 @@
 +import { describe, expect, it } from 'vitest';
 +import { resolveBattleFormat } from './resolveBattleFormat';
 +
@@ -66,16 +92,24 @@ index 00000000..6d86f7bb
 +    expect(resolveBattleFormat({ id: 'battle-plcdoublesv1-1', gen: 9, tier: '[PLC] Doubles v1', gameType: 'doubles' })).toBe('gen9doublesou');
 +  });
 +
++  it('reads the format name from queued protocol lines before they are played', () => {
++    expect(resolveBattleFormat({
++      id: 'battle-plccoreligafullruv1-1',
++      gen: 9,
++      stepQueue: ['|init|battle', '|gen|9', '|tier|[PLC] Core Liga (Full RU) v1', '|rule|Species Clause: Limit one of each Pokemon'],
++    })).toBe('gen9ru');
++  });
++
 +  it('returns null without enough information', () => {
 +    expect(resolveBattleFormat({ id: 'battle-plcfoo-1' })).toBeNull();
 +  });
 +});
 diff --git a/src/utils/dex/resolveBattleFormat.ts b/src/utils/dex/resolveBattleFormat.ts
 new file mode 100644
-index 00000000..0d4e9776
+index 00000000..41090459
 --- /dev/null
 +++ b/src/utils/dex/resolveBattleFormat.ts
-@@ -0,0 +1,67 @@
+@@ -0,0 +1,79 @@
 +import { type GenerationNum } from '@smogon/calc';
 +import { formatId } from '@showdex/utils/core';
 +import { detectGenFromFormat } from './detectGenFromFormat';
@@ -86,7 +120,15 @@ index 00000000..0d4e9776
 +  tier?: string;
 +  gameType?: string;
 +  rules?: Record<string, number>;
++  stepQueue?: string[];
 +}
++
++const readQueued = (
++  battle: ResolvableBattle,
++  type: string,
++): string[] => (battle?.stepQueue || [])
++  .filter((line) => typeof line === 'string' && line.startsWith(`|${type}|`))
++  .map((line) => line.slice(type.length + 2));
 +
 +const NatDexTiers = ['ubers', 'uu', 'monotype', 'anythinggoes'];
 +
@@ -113,9 +155,10 @@ index 00000000..0d4e9776
 +    return genful;
 +  }
 +
-+  const name = battle?.tier || '';
++  const name = battle?.tier || readQueued(battle, 'tier')[0] || '';
 +  const gen = (
 +    detectGenFromFormat(formatId(name).replace(/^.*?(?=gen(10|\d))/, ''))
++      || parseInt(readQueued(battle, 'gen')[0], 10)
 +      || battle?.gen
 +  ) as GenerationNum;
 +
@@ -123,7 +166,10 @@ index 00000000..0d4e9776
 +    return null;
 +  }
 +
-+  const ruleNames = Object.entries(battle?.rules || {}).filter(([, v]) => !!v).map(([r]) => r).map((r) => formatId(r.split(':')[0]));
++  const ruleNames = [
++    ...Object.entries(battle?.rules || {}).filter(([, v]) => !!v).map(([r]) => r),
++    ...readQueued(battle, 'rule'),
++  ].map((r) => formatId(r.split(':')[0]));
 +  const nameId = formatId(name);
 +  const natdex = ruleNames.some((r) => r.includes('natdex') || r.includes('nationaldex'))
 +    || nameId.includes('nationaldex')
