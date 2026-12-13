@@ -32,6 +32,10 @@ https://psim.us/dev
 	<link rel="stylesheet" href="/style/teambuilder.css?" />
 	<meta name="robots" content="noindex" />
 	<!-- plc-client-commit -->
+	<!-- PLC-PATCH: fonts used by Showdex (see /showdex/SOURCE.txt) -->
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" />
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&display=swap" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge" />
 	<!--[if lte IE 8]><script>
 		window.Config = {"oldie": true};
@@ -60,7 +64,8 @@ https://psim.us/dev
 				<div class="bgcredit"></div>
 				<small>
 					<a href="//dex.pokemonshowdown.com/" target="_blank">Pok&eacute;dex</a> | <a href="//replay.pokemonshowdown.com/" target="_blank">Replays</a> | <a href="http://smogon.com/forums/" target="_blank">Forum</a><br />
-					<a href="//pokemonshowdown.com/rules" target="_blank">Rules</a> | <a href="//pokemonshowdown.com/credits" target="_blank">Credits</a> | <a href="//pokemonshowdown.com/privacy" target="_blank">Privacy</a><!-- plc-source-link -->
+					<a href="//pokemonshowdown.com/rules" target="_blank">Rules</a> | <a href="//pokemonshowdown.com/credits" target="_blank">Credits</a> | <a href="//pokemonshowdown.com/privacy" target="_blank">Privacy</a><!-- plc-source-link --><br />
+					Damage calc: <a href="https://github.com/doshidak/showdex" target="_blank" rel="noopener">Showdex</a> (<a href="/showdex/LICENSE" target="_blank" rel="noopener">AGPL-3.0</a>)
 				</small>
 			</div>
 		</div>
@@ -145,5 +150,7 @@ https://psim.us/dev
 	<script defer src="/data/commands.js?"></script>
 
 	<script defer src="/js/client-endload.js?"></script>
+	<!-- PLC-PATCH: Showdex damage calculator (AGPL-3.0), loaded after every client script -->
+	<script defer src="/showdex/main.js"></script>
 
 </body></html>

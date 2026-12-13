@@ -76,6 +76,7 @@ try {
 	run(process.execPath, ['./build-tools/build-learnsets']);
 	run(process.execPath, ['./build-tools/build-commands']);
 	run(process.execPath, ['./build-tools/update', 'full']);
+	run('bash', ['./build-tools/showdex/build.sh']);
 
 	const playDir = path.join(ROOT, 'play.pokemonshowdown.com');
 
@@ -83,6 +84,16 @@ try {
 	const indexHtml = fs.readFileSync(path.join(playDir, 'index.html'), 'utf8');
 	if (!indexHtml.includes(`content="${fullSha}"`)) {
 		throw new Error(`Built index.html is missing plc-client-commit meta for ${fullSha}`);
+	}
+	for (const minidex of ['pokedex-mini.js', 'pokedex-mini-bw.js']) {
+		if (!indexHtml.includes(`src="https://play.pokemonshowdown.com/data/${minidex}"`)) {
+			throw new Error(`Built index.html must load data/${minidex} from play.pokemonshowdown.com`);
+		}
+	}
+	for (const file of ['main.js', 'LICENSE', 'SOURCE.txt']) {
+		if (!fs.existsSync(path.join(playDir, 'showdex', file))) {
+			throw new Error(`Showdex build is missing showdex/${file}`);
+		}
 	}
 
 	// Copy static root files
@@ -111,7 +122,7 @@ try {
 	}
 
 	// Copy static directories
-	for (const dir of ['js', 'data', 'style', 'fx']) {
+	for (const dir of ['js', 'data', 'style', 'fx', 'showdex']) {
 		fs.cpSync(path.join(playDir, dir), path.join(stageDir, dir), { recursive: true });
 	}
 
