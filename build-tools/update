@@ -302,6 +302,7 @@ const injectPlcMeta = html => html
 indexOldContents = injectPlcMeta(indexOldContents);
 indexNewContents = injectPlcMeta(indexNewContents);
 plcReplayContents = injectPlcMeta(plcReplayContents);
+plcReplayContents = plcReplayContents.replace(/<!-- config\/head-custom\.html -->/g, () => customHead);
 
 fs.writeFileSync('play.pokemonshowdown.com/caches/index-old.html', indexOldContents);
 if (indexTestContents) {
