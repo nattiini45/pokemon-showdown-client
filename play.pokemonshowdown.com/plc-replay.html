@@ -120,10 +120,23 @@ build-tools/update writes this template to replay.html; the host serves it as /r
 		}
 		@media (max-width: 660px) {
 			.plc-replay {
-				padding: 8px;
+				padding: 8px 0;
 			}
-			.plc-replay-wrapper .plc-replay-main {
-				flex-basis: 100%;
+			.plc-replay-header,
+			.plc-replay-status,
+			.plc-replay-footer,
+			.plc-replay-wrapper .replay-controls,
+			.plc-replay-wrapper .replay-controls-2,
+			.plc-replay-wrapper .battle-log {
+				margin-left: 8px;
+				margin-right: 8px;
+			}
+			.plc-replay-wrapper .plc-replay-stage {
+				display: block;
+			}
+			.plc-replay-wrapper .battle {
+				border-left: 0;
+				border-right: 0;
 			}
 		}
 	</style>
