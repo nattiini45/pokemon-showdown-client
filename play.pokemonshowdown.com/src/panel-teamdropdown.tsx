@@ -7,7 +7,7 @@
 
 import { PS, type Team } from "./client-main";
 import { PSIcon, PSPanelWrapper, PSRoomPanel } from "./panels";
-import { Dex, TL, toID, type ID } from "./battle-dex";
+import { Dex, teambuilderFormatId, TL, toID, type ID } from "./battle-dex";
 import { type FormatData } from "./battle-dex-data";
 import { Teams } from "./battle-teams";
 
@@ -82,7 +82,7 @@ export class PSTeambuilder {
 					curTeam.isBox = true;
 				}
 				if (curTeam.format.startsWith('[')) curTeam.format = curTeam.format.slice(1) as ID;
-				if (!curTeam.format.startsWith('gen')) curTeam.format = `gen6${curTeam.format}` as ID;
+				curTeam.format = teambuilderFormatId(curTeam.format);
 
 				line = line.trim();
 				[curTeam.folder, curTeam.name] = this.splitPrefix(line, '/');

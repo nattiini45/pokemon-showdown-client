@@ -14,7 +14,7 @@ import { PSModel, PSStreamModel } from './client-core';
 import type { PSRoomPanel, PSRouter } from './panels';
 import { ChatRoom } from './panel-chat';
 import type { MainMenuRoom } from './panel-mainmenu';
-import { Dex, TL, toID, type ID } from './battle-dex';
+import { Dex, teambuilderFormatId, TL, toID, type ID } from './battle-dex';
 import { BattleTextParser, type Args } from './battle-text-parser';
 import type { BattleRoom } from './panel-battle';
 import { Teams } from './battle-teams';
@@ -519,7 +519,7 @@ class PSTeams extends PSStreamModel<'team' | 'format'> {
 		let format = bracketIndex > 0 ? line.slice(
 			(leftBracketIndex ? leftBracketIndex + 1 : 0), isBox ? bracketIndex - 4 : bracketIndex
 		) : 'gen9';
-		if (!format.startsWith('gen')) format = 'gen6' + format;
+		format = teambuilderFormatId(format);
 		const name = line.slice(slashIndex + 1, pipeIndex);
 		const teamid = leftBracketIndex > 0 ? Number(line.slice(0, leftBracketIndex)) : undefined;
 		return {
