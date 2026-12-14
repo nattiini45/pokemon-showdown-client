@@ -17,7 +17,7 @@ import type { ChatRoom } from "./panel-chat";
 import type { LadderFormatRoom } from "./panel-ladder";
 import type { RoomsRoom } from "./panel-rooms";
 import { TeamBox, type SelectType } from "./panel-teamdropdown";
-import { Dex, teambuilderFormatId, TL, toID, type ID } from "./battle-dex";
+import { Dex, plcFormatGen, teambuilderFormatId, TL, toID, type ID } from "./battle-dex";
 import type { Args } from "./battle-text-parser";
 import { BattleLog } from "./battle-log"; // optional
 
@@ -275,6 +275,7 @@ export class MainMenuRoom extends PSRoom {
 				let itemClauseDefault = false;
 				let team: 'preset' | null = null;
 				let teambuilderLevel: number | null = null;
+				let plcGen = 0;
 				let lastCommaIndex = name.lastIndexOf(',');
 				let code = lastCommaIndex >= 0 ? parseInt(name.substr(lastCommaIndex + 1), 16) : NaN;
 				if (!isNaN(code)) {
@@ -288,6 +289,7 @@ export class MainMenuRoom extends PSRoom {
 					if (code & 64) bestOfDefault = true;
 					if (code & 128) teraPreviewDefault = true;
 					if (code & 256) itemClauseDefault = true;
+					plcGen = plcFormatGen(code);
 				} else {
 					// Backwards compatibility: late 0.9.0 -> 0.10.0
 					if (name.substr(name.length - 2) === ',#') { // preset teams
@@ -308,7 +310,7 @@ export class MainMenuRoom extends PSRoom {
 				let teambuilderFormatName = '';
 				if (isTeambuilderFormat) {
 					teambuilderFormatName = name;
-					const genId = teambuilderFormatId(id);
+					const genId = teambuilderFormatId(id, plcGen || undefined);
 					if (genId !== id) {
 						teambuilderFormatName = `[Gen ${genId.charAt(3)}] ${name}`;
 					}

@@ -90,14 +90,20 @@ export function toUserid(text: any) {
 
 /**
  * The gen-prefixed id the teambuilder files a format's teams under. A format id without a gen prefix is from before
- * gen prefixes existed and means Gen 6, except PokéTools `[PLC]` formats, which are Gen 9 formats with a `plc` id.
- * Teams saved as `gen6plc…` before PokéTools ids were known move to Gen 9 too.
+ * gen prefixes existed and means Gen 6, except PokéTools `[PLC]` formats (`plc` ids), which go under `plcGen`: the
+ * generation the server sends with the format (`plcFormatGen`), Gen 9 when it is not known yet.
+ * Teams saved as `gen6plc…` before PokéTools ids were known move to Gen 9.
  */
-export function teambuilderFormatId(formatid: string): ID {
-	if (formatid.startsWith('plc')) return `gen9${formatid}` as ID;
+export function teambuilderFormatId(formatid: string, plcGen = 9): ID {
+	if (formatid.startsWith('plc')) return `gen${plcGen}${formatid}` as ID;
 	if (formatid.startsWith('gen6plc')) return `gen9${formatid.slice(4)}` as ID;
 	if (!formatid.startsWith('gen')) return `gen6${formatid}` as ID;
 	return formatid as ID;
+}
+
+/** The generation of a PokéTools `[PLC]` format, from bits 12-15 of its display code in `|formats|`; 0 if none. */
+export function plcFormatGen(displayCode: number) {
+	return (displayCode >> 12) & 0xf;
 }
 
 const TEXT_LANGUAGES = [
