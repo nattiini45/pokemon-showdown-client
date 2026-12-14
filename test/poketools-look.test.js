@@ -1,0 +1,78 @@
+const assert = require('assert').strict;
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const {describe, it} = require('node:test');
+
+const GATE = ':root:where(:not([data-plc-look="classic"]))';
+const themeCss = fs.readFileSync(
+	path.resolve(__dirname, '../play.pokemonshowdown.com/style/poketools/theme.css'), 'utf8'
+).replace(/\/\*[\s\S]*?\*\//g, '');
+const headCustom = fs.readFileSync(path.resolve(__dirname, '../config/head-custom.html'), 'utf8');
+
+/** Top-level comma split that ignores the commas inside :where(), :not() and the like. */
+function splitSelectors(list) {
+	const out = [];
+	let depth = 0, start = 0;
+	for (let i = 0; i < list.length; i++) {
+		if (list[i] === '(') depth++;
+		else if (list[i] === ')') depth--;
+		else if (list[i] === ',' && !depth) { out.push(list.slice(start, i).trim()); start = i + 1; }
+	}
+	out.push(list.slice(start).trim());
+	return out;
+}
+
+/** Every style rule of the sheet, including the ones nested in @media and @supports. */
+function styleRules(css) {
+	const rules = [];
+	const re = /([^{}]+)\{([^{}]*)\}/g;
+	let m;
+	while ((m = re.exec(css))) {
+		const prelude = m[1].replace(/^[\s\S]*?(@(media|supports)[^{]*\{)/, '').trim();
+		if (prelude.startsWith('@font-face')) continue;
+		rules.push({ selectors: splitSelectors(prelude), body: m[2] });
+	}
+	return rules;
+}
+
+function runHeadScript(storedPrefs, opts = {}) {
+	const script = /<script>([\s\S]*?)<\/script>/.exec(headCustom)[1];
+	const attrs = {};
+	const context = vm.createContext({
+		localStorage: { getItem: key => {
+			if (opts.storageThrows) throw new Error('SecurityError');
+			return key === 'showdown_prefs' ? storedPrefs : null;
+		} },
+		document: { documentElement: { setAttribute: (k, v) => { attrs[k] = v; } } },
+		JSON,
+	});
+	vm.runInContext(script, context);
+	return attrs;
+}
+
+describe('PokéTools look switch', () => {
+	it('gates every theme rule that sets a property behind the switch', () => {
+		const ungated = [];
+		for (const rule of styleRules(themeCss)) {
+			const onlyTokens = rule.body.split(';').map(d => d.trim()).filter(Boolean).every(d => d.startsWith('--'));
+			if (onlyTokens) continue;
+			for (const selector of rule.selectors) if (!selector.includes(GATE)) ungated.push(selector);
+		}
+		assert.deepEqual(ungated, []);
+	});
+
+	it('reads the stored pref before the stylesheet link', () => {
+		assert(headCustom.indexOf('<script>') >= 0);
+		assert(headCustom.indexOf('<script>') < headCustom.indexOf('/style/poketools/theme.css'));
+	});
+
+	it('marks the page Classic only when the pref says so', () => {
+		assert.deepEqual(runHeadScript(JSON.stringify({ theme: 'dark', plclook: 'classic' })), { 'data-plc-look': 'classic' });
+		assert.deepEqual(runHeadScript(JSON.stringify({ theme: 'dark' })), {});
+		assert.deepEqual(runHeadScript(null), {});
+		assert.deepEqual(runHeadScript('null'), {});
+		assert.deepEqual(runHeadScript('{not json'), {});
+		assert.deepEqual(runHeadScript(null, { storageThrows: true }), {});
+	});
+});
