@@ -4,7 +4,7 @@ const path = require('path');
 const vm = require('vm');
 const {describe, it} = require('node:test');
 
-const GATE = ':root:where(:not([data-plc-look="classic"]))';
+const GATE = ':root:where(:not([data-plc-look="classic"]:not(.plc-embed)))';
 const themeCss = fs.readFileSync(
 	path.resolve(__dirname, '../play.pokemonshowdown.com/style/poketools/theme.css'), 'utf8'
 ).replace(/\/\*[\s\S]*?\*\//g, '');
@@ -37,6 +37,7 @@ function styleRules(css) {
 }
 
 function runHeadScript(storedPrefs, opts = {}) {
+	const win = {};
 	const script = /<script>([\s\S]*?)<\/script>/.exec(headCustom)[1];
 	const attrs = {};
 	const context = vm.createContext({
@@ -45,8 +46,11 @@ function runHeadScript(storedPrefs, opts = {}) {
 			return key === 'showdown_prefs' ? storedPrefs : null;
 		} },
 		document: { documentElement: { setAttribute: (k, v) => { attrs[k] = v; } } },
+		location: { search: opts.search || '' },
+		window: win,
 		JSON,
 	});
+	win.parent = opts.framed ? {} : win;
 	vm.runInContext(script, context);
 	return attrs;
 }
@@ -74,5 +78,13 @@ describe('PokéTools look switch', () => {
 		assert.deepEqual(runHeadScript('null'), {});
 		assert.deepEqual(runHeadScript('{not json'), {});
 		assert.deepEqual(runHeadScript(null, { storageThrows: true }), {});
+	});
+
+	it('keeps the PokéTools look in the replay embed that PokéTools match pages frame', () => {
+		const classic = JSON.stringify({ plclook: 'classic' });
+		assert.deepEqual(runHeadScript(classic, { search: '?battle=x&embed=1', framed: true }), {});
+		assert.deepEqual(runHeadScript(classic, { search: '?battle=x&embed=1' }), { 'data-plc-look': 'classic' });
+		assert.deepEqual(runHeadScript(classic, { search: '?battle=x', framed: true }), { 'data-plc-look': 'classic' });
+		assert.deepEqual(runHeadScript(classic, { search: '?battle=x&embed=10', framed: true }), { 'data-plc-look': 'classic' });
 	});
 });

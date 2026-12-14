@@ -1,4 +1,5 @@
 <!-- PLC-PATCH: PokéTools theme (colours, fonts, icons; layout unchanged). See play.pokemonshowdown.com/style/poketools/NOTICE.md -->
-<!-- The look switch (Options > Appearance > Look) is read before the stylesheet, so "Classic Showdown" never paints the theme. -->
-<script>try { if (JSON.parse(localStorage.getItem('showdown_prefs') || '{}').plclook === 'classic') document.documentElement.setAttribute('data-plc-look', 'classic'); } catch (e) {}</script>
+<!-- The look switch (Options > Appearance > Look) is read before the stylesheet, so "Classic Showdown" never paints the theme.
+     The replay page framed by PokéTools match pages (replay.html?embed=1 in a frame) always keeps the PokéTools look. -->
+<script>try { if (JSON.parse(localStorage.getItem('showdown_prefs') || '{}').plclook === 'classic' && !(/[?&]embed=1(?:&|#|$)/.test(location.search) && window.parent !== window)) document.documentElement.setAttribute('data-plc-look', 'classic'); } catch (e) {}</script>
 <link rel="stylesheet" href="/style/poketools/theme.css?" />
