@@ -85,6 +85,13 @@ try {
 	if (!indexHtml.includes(`content="${fullSha}"`)) {
 		throw new Error(`Built index.html is missing plc-client-commit meta for ${fullSha}`);
 	}
+	const replayHtml = fs.readFileSync(path.join(playDir, 'replay.html'), 'utf8');
+	if (!replayHtml.includes(`content="${fullSha}"`)) {
+		throw new Error(`Built replay.html is missing plc-client-commit meta for ${fullSha}`);
+	}
+	if (!fs.existsSync(path.join(playDir, 'js', 'plc-replay.js'))) {
+		throw new Error('Build is missing js/plc-replay.js (replay viewer)');
+	}
 	for (const minidex of ['pokedex-mini.js', 'pokedex-mini-bw.js']) {
 		if (!indexHtml.includes(`src="https://play.pokemonshowdown.com/data/${minidex}"`)) {
 			throw new Error(`Built index.html must load data/${minidex} from play.pokemonshowdown.com`);
@@ -99,6 +106,7 @@ try {
 	// Copy static root files
 	const rootFiles = [
 		'index.html',
+		'replay.html',
 		'crossprotocol.html',
 		'recoverteams.html',
 		'favicon.ico',

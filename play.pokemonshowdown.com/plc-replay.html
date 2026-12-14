@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<!--
+PLC-PATCH: replay viewer for battles recorded by PokéTools (src/plc-replay.ts).
+build-tools/update writes this template to replay.html; the host serves it as /replay/<battleId>.
+-->
+<html lang="en"><head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1.0,minimum-scale=1.0" />
+	<title>Replay - Showdown!</title>
+	<meta name="robots" content="noindex" />
+	<!-- plc-client-commit -->
+	<link rel="shortcut icon" href="/favicon.ico" />
+	<link rel="stylesheet" href="/style/font-awesome.css?" />
+	<link rel="stylesheet" href="/style/battle.css?" />
+	<link rel="stylesheet" href="/style/replay.css?" />
+	<link rel="stylesheet" href="/style/utilichart.css?" />
+	<style>
+		body {
+			margin: 0;
+			background: #f4f6f8;
+			color: #222222;
+			font-family: Verdana, sans-serif;
+			font-size: 10pt;
+		}
+		body.dark {
+			background: #444444;
+			color: #dddddd;
+		}
+		.plc-replay {
+			max-width: 1180px;
+			margin: 0 auto;
+			padding: 12px;
+			box-sizing: border-box;
+		}
+		.plc-replay-header {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: baseline;
+			gap: 4px 12px;
+			margin-bottom: 10px;
+		}
+		.plc-replay-header a.plc-replay-home {
+			color: inherit;
+			font-weight: bold;
+			text-decoration: none;
+		}
+		.plc-replay-title {
+			margin: 0;
+			font-size: 14pt;
+		}
+		.plc-replay-format {
+			color: #666666;
+		}
+		.dark .plc-replay-format {
+			color: #aaaaaa;
+		}
+		.plc-replay-status {
+			margin: 24px 0;
+			padding: 12px;
+			border: 1px solid #aaaaaa;
+			background: #ffffff;
+		}
+		.dark .plc-replay-status {
+			border-color: #5a5a5a;
+			background: #333333;
+		}
+		.plc-replay-wrapper {
+			display: none;
+		}
+		.plc-replay-wrapper .plc-replay-stage {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px;
+			align-items: flex-start;
+		}
+		.plc-replay-wrapper .plc-replay-main {
+			flex: 0 0 642px;
+			max-width: 100%;
+		}
+		.plc-replay-wrapper .battle {
+			position: relative;
+			top: 0;
+			left: 0;
+		}
+		.plc-replay-wrapper .battle-log {
+			position: relative;
+			top: 0;
+			left: 0;
+			right: auto;
+			flex: 1 1 300px;
+			min-width: 0;
+			height: 360px;
+			box-sizing: border-box;
+		}
+		.plc-replay-wrapper .replay-controls,
+		.plc-replay-wrapper .replay-controls-2 {
+			position: static;
+			margin-top: 8px;
+		}
+		.plc-replay-wrapper .replay-controls button {
+			min-height: 36px;
+			margin: 0 2px 4px 0;
+			padding: 2px 8px;
+		}
+		.plc-replay-wrapper .chooser {
+			margin-bottom: 6px;
+		}
+		.plc-replay-footer {
+			margin-top: 16px;
+			color: #666666;
+		}
+		.dark .plc-replay-footer {
+			color: #aaaaaa;
+		}
+		@media (max-width: 960px) {
+			.plc-replay-wrapper .battle-log {
+				flex-basis: 100%;
+				height: 300px;
+			}
+		}
+		@media (max-width: 660px) {
+			.plc-replay {
+				padding: 8px;
+			}
+			.plc-replay-wrapper .plc-replay-main {
+				flex-basis: 100%;
+			}
+		}
+	</style>
+</head><body>
+	<div class="plc-replay">
+		<header class="plc-replay-header">
+			<a class="plc-replay-home" href="/">Showdown!</a>
+			<h1 class="plc-replay-title">Replay</h1>
+			<span class="plc-replay-format"></span>
+		</header>
+		<p class="plc-replay-status" role="status">Loading replay...</p>
+		<div class="plc-replay-wrapper">
+			<div class="plc-replay-stage">
+				<div class="plc-replay-main">
+					<div class="battle"></div>
+					<div class="replay-controls"></div>
+					<div class="replay-controls-2"></div>
+				</div>
+				<div class="battle-log"></div>
+			</div>
+		</div>
+		<footer class="plc-replay-footer">
+			<small>Pok&eacute;mon Showdown replay viewer<!-- plc-source-link --></small>
+		</footer>
+	</div>
+	<script src="/config/config.js?"></script>
+	<script src="/js/lib/jquery-1.11.0.min.js?"></script>
+	<script src="/js/lib/html-sanitizer-minified.js?"></script>
+	<script src="/js/battle-sound.js?"></script>
+	<script src="/js/battledata.js?"></script>
+	<script src="https://play.pokemonshowdown.com/data/pokedex-mini.js"></script>
+	<script src="https://play.pokemonshowdown.com/data/pokedex-mini-bw.js"></script>
+	<script src="/data/graphics.js?"></script>
+	<script src="/data/pokedex.js?"></script>
+	<script src="/data/moves.js?"></script>
+	<script src="/data/abilities.js?"></script>
+	<script src="/data/items.js?"></script>
+	<script src="/data/teambuilder-tables.js?"></script>
+	<script src="/js/battle-tooltips.js?"></script>
+	<script src="/js/battle.js?"></script>
+	<script src="/js/plc-replay.js?"></script>
+</body></html>

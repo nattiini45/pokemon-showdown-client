@@ -63,6 +63,8 @@ export interface PSConfig {
 	assetHost?: string;
 	sourceRepo?: string;
 	sourceCommit?: string;
+	// PLC-PATCH: PokéTools origin; the replay viewer (plc-replay.ts) reads stored battle logs from it
+	plcApiOrigin?: string;
 	assertionUrl?: string;
 	signInUrl?: string;
 	profileSettingsUrl?: string;
