@@ -1,10 +1,17 @@
 /**
  * PLC-PATCH: replay viewer for battles recorded by PokéTools.
  *
- * Served as `/replay/<battleId>` (the host rewrites it to `replay.html`). PokéTools keeps the
+ * Served as `/replay/<battleId>` (the host rewrites `/replay/*` to `replay.html`). PokéTools keeps the
  * spectator log of every battle it records as a game; this page fetches it from
  * `<Config.plcApiOrigin>/api/showdown/battles/<battleId>/log` and plays it with the normal battle
  * engine and replay controls. No log ever reaches a server of ours from here, and no cookie is sent.
+ *
+ * `/replay/ps/<replayId>` plays a public replay.pokemonshowdown.com replay the same way, from its
+ * `<replayId>.json`. Private replays (a `-<password>pw` id) are refused.
+ *
+ * `?embed=1` is the PokéTools match-page player: no page header or colour switch, the theme from
+ * `?theme=light|dark`, and the page's height and load errors posted to the PokéTools origin
+ * (`Config.plcApiOrigin`) only.
  *
  * The playback controller is adapted from `replay-embed.ts` (Guangcong Luo, MIT).
  */
@@ -26,8 +33,20 @@ interface PLCReplayData {
 	log: string;
 }
 
+type PLCReplaySource = { kind: 'plc', id: string } | { kind: 'ps', id: string };
+
+/** What the embed posts to the PokéTools page. */
+type PLCEmbedMessage =
+	{ source: 'plc-replay', type: 'height', height: number } |
+	{ source: 'plc-replay', type: 'error', reason: 'invalid' | 'not_found' | 'unavailable' };
+
 const BATTLE_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)+$/;
 const BATTLE_ID_MAX_LENGTH = 128;
+/** A public replay.pokemonshowdown.com id: `[server-]format-number`, never a private `-<password>pw` one. */
+const PS_REPLAY_ID_PATTERN = /^(?:[a-z0-9]+-)?[a-z0-9]+-[0-9]{1,15}$/;
+const PS_REPLAY_ID_MAX_LENGTH = 100;
+const PS_REPLAY_ORIGIN = 'https://replay.pokemonshowdown.com';
+const ORIGIN_PATTERN = /^https?:\/\/[^/?#]+$/i;
 
 const PLCReplayUtils = {
 	/** The battle id from `/replay/<battleId>`, or from `?battle=<battleId>`; null when neither is a valid id. */
@@ -46,10 +65,43 @@ const PLCReplayUtils = {
 		if (candidate.length > BATTLE_ID_MAX_LENGTH || !BATTLE_ID_PATTERN.test(candidate)) return null;
 		return candidate;
 	},
+	/**
+	 * What to play: `/replay/ps/<replayId>` is a public replay.pokemonshowdown.com replay, anything
+	 * else a battle PokéTools recorded. Null when the id is not valid for its kind.
+	 */
+	sourceFromLocation(pathname: string, search: string): PLCReplaySource | null {
+		const psMatch = /^\/replay\/ps\/([^/?#]+)\/?$/.exec(pathname);
+		if (psMatch) {
+			let candidate = psMatch[1];
+			try {
+				candidate = decodeURIComponent(candidate);
+			} catch {
+				return null;
+			}
+			if (candidate.length > PS_REPLAY_ID_MAX_LENGTH || !PS_REPLAY_ID_PATTERN.test(candidate)) return null;
+			return { kind: 'ps', id: candidate };
+		}
+		const battleId = this.battleIdFromLocation(pathname, search);
+		return battleId ? { kind: 'plc', id: battleId } : null;
+	},
 	/** The PokéTools log endpoint of a battle, or null without a usable PokéTools origin. */
 	logUrl(apiOrigin: string | undefined, battleId: string): string | null {
-		if (!apiOrigin || !/^https?:\/\/[^/?#]+$/i.test(apiOrigin)) return null;
+		if (!apiOrigin || !ORIGIN_PATTERN.test(apiOrigin)) return null;
 		return `${apiOrigin}/api/showdown/battles/${battleId}/log`;
+	},
+	/** The JSON of a public replay.pokemonshowdown.com replay. */
+	psReplayUrl(replayId: string): string {
+		return `${PS_REPLAY_ORIGIN}/${replayId}.json`;
+	},
+	/** `?embed=1` and `?theme=light|dark`; any other theme value is ignored. */
+	embedOptions(search: string): { embed: boolean, theme: 'light' | 'dark' | null } {
+		const embed = /[?&]embed=1(?:&|#|$)/.test(search);
+		const theme = /[?&]theme=(light|dark)(?:&|#|$)/.exec(search);
+		return { embed, theme: theme ? theme[1] as 'light' | 'dark' : null };
+	},
+	/** The only origin the embed posts to: the PokéTools origin, or null when it is not a plain origin. */
+	parentOrigin(apiOrigin: string | undefined): string | null {
+		return apiOrigin && ORIGIN_PATTERN.test(apiOrigin) ? apiOrigin : null;
 	},
 	/** Whether a fetched body is a replay this page can play. */
 	isReplayData(data: unknown): data is PLCReplayData {
@@ -69,31 +121,65 @@ const PLCReplays = {
 	$el: null! as JQuery,
 	battle: null! as Battle,
 	muted: false,
+	embedTarget: null as string | null,
 	start() {
 		this.$el = $('.plc-replay-wrapper');
-		const battleId = PLCReplayUtils.battleIdFromLocation(location.pathname, location.search);
-		if (!battleId) {
-			this.showStatus("This replay link is not valid.");
+		const options = PLCReplayUtils.embedOptions(location.search);
+		if (options.embed && window.parent !== window) {
+			this.embedTarget = PLCReplayUtils.parentOrigin(Config.plcApiOrigin);
+			document.documentElement.classList.add('plc-embed');
+			this.watchHeight();
+		}
+		if (options.theme) document.body.classList.toggle('dark', options.theme === 'dark');
+		const source = PLCReplayUtils.sourceFromLocation(location.pathname, location.search);
+		if (!source) {
+			this.fail('invalid', "This replay link is not valid.");
 			return;
 		}
-		const url = PLCReplayUtils.logUrl(Config.plcApiOrigin, battleId);
+		const url = source.kind === 'ps' ?
+			PLCReplayUtils.psReplayUrl(source.id) :
+			PLCReplayUtils.logUrl(Config.plcApiOrigin, source.id);
 		if (!url) {
-			this.showStatus("Replays are not set up on this server.");
+			this.fail('unavailable', "Replays are not set up on this server.");
 			return;
 		}
 		this.showStatus("Loading replay...");
 		$.ajax({ url, dataType: 'json', cache: true, xhrFields: { withCredentials: false } }).done((data: unknown) => {
 			if (!PLCReplayUtils.isReplayData(data)) {
-				this.showStatus("The replay could not be loaded. Please try again later.");
+				this.fail('unavailable', "The replay could not be loaded. Please try again later.");
 				return;
 			}
 			this.showStatus('');
 			this.init(data);
 		}).fail((xhr: JQuery.jqXHR) => {
-			this.showStatus(xhr.status === 404 ?
-				"This replay is not available. It may not be recorded yet, or it was removed." :
-				"The replay could not be loaded. Please try again later.");
+			if (xhr.status === 404) {
+				this.fail('not_found', "This replay is not available. It may not be recorded yet, or it was removed.");
+			} else {
+				this.fail('unavailable', "The replay could not be loaded. Please try again later.");
+			}
 		});
+	},
+	fail(reason: 'invalid' | 'not_found' | 'unavailable', message: string) {
+		this.showStatus(message);
+		this.post({ source: 'plc-replay', type: 'error', reason });
+	},
+	/** Posts to the PokéTools page only: the target origin keeps any other parent from reading it. */
+	post(message: PLCEmbedMessage) {
+		if (this.embedTarget) window.parent.postMessage(message, this.embedTarget);
+	},
+	watchHeight() {
+		const page = document.querySelector('.plc-replay');
+		if (!page) return;
+		let last = 0;
+		const report = () => {
+			const height = Math.ceil(page.getBoundingClientRect().height);
+			if (height === last) return;
+			last = height;
+			this.post({ source: 'plc-replay', type: 'height', height });
+		};
+		if (typeof ResizeObserver !== 'undefined') new ResizeObserver(report).observe(page);
+		$(window).on('load resize', report);
+		report();
 	},
 	showStatus(message: string) {
 		$('.plc-replay-status').text(message).toggle(!!message);
