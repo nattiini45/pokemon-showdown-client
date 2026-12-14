@@ -9,6 +9,7 @@ npm-debug.log
 !/config/config-example.js
 !/config/config.js
 !/config/head-custom-example.html
+!/config/head-custom.html
 !/config/replay-config.example.inc.php
 !/config/servers-example.json
 !/config/tsconfig.json
