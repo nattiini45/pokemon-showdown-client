@@ -1,0 +1,306 @@
+/*
+ * PokéTools theme for the Pokémon Showdown client (variant B "Character Select").
+ * Loaded through config/head-custom.html, after the stock stylesheets in index-new.html.
+ * Assets and licences: NOTICE.md in this folder. Font and icon build scripts: build-tools/poketools-theme/.
+ *
+ * Colours, surfaces, fonts and UI icons only. No rule sets a width, height, margin, padding, position offset,
+ * display, border width or font size, so every box keeps the stock layout. Variant B's plates are pseudo-elements
+ * behind their buttons. Fonts carry Verdana's vertical metrics and are scaled to its average advance width; the icon
+ * font carries Font Awesome 4.7's advance widths. Sprites, type icons, item icons and the battle scene are untouched.
+ * Showdex (.showdex-module) keeps its own look.
+ */
+/* Each face is scaled (size-adjust) to Verdana's average advance width, regular and bold separately, and carries
+   Verdana's ascent and descent, so text runs keep Verdana's widths and line boxes. */
+@font-face { font-family: 'PT Geist'; src: url(pt-geist.woff2) format('woff2'); font-weight: 100 549; font-display: swap; size-adjust: 108.8%; ascent-override: 92.405%; descent-override: 19.298%; line-gap-override: 0%; }
+@font-face { font-family: 'PT Geist'; src: url(pt-geist.woff2) format('woff2'); font-weight: 550 900; font-display: swap; size-adjust: 113.7%; ascent-override: 88.423%; descent-override: 18.466%; line-gap-override: 0%; }
+@font-face { font-family: 'PT Icons'; src: url(pt-icons.woff2) format('woff2'); font-display: block; }
+
+/* Direction B tokens, sunlit (PokéTools src/app/globals.css, plaza palette) */
+:root {
+	--pt-page: #EEE3CA; --pt-surface: #FFF8E9; --pt-elevated: #FAEED6; --pt-sunken: #E8D9B5;
+	--pt-hairline: #E3D2AC; --pt-hairline-strong: #C9B183;
+	--pt-fg: #241A0C; --pt-fg-muted: #5C4E37; --pt-fg-subtle: #6C5E46;
+	--pt-accent-ink: #9A4806; --pt-accent-fill: #CF660B; --pt-accent-subtle: #F7E8CF;
+	--pt-tier-1: #F2C14E; --pt-tier-2: #F4A97F; --pt-tier-3: #8EB4EA; --pt-tier-4: #9BD3A6;
+	--pt-tier-1-soft: #FCE7A6; --pt-tier-2-soft: #FBCFA6; --pt-tier-3-soft: #C3DBF6; --pt-tier-4-soft: #C4E9CD;
+	--pt-tier-ink: #241A0C;
+	--pt-live: #166534; --pt-loss: #A91B1B; --pt-loss-bg: #F6D9D4; --pt-win-bg: #D7EED3;
+	--pt-hover: #F4EDDE; --pt-selected: #E9E2D3; --pt-focus: #954506; --pt-blue: #1E4BC8;
+	--pt-on-accent: #241A0C; --pt-scrim: rgb(36 26 12 / 0.4);
+	--pt-shadow-sm: 0 1px 2px rgba(26, 23, 20, 0.05);
+	--pt-shadow-card: 0 2px 8px rgba(26, 23, 20, 0.06);
+	--pt-shadow-md: 0 4px 6px -1px rgba(26, 23, 20, 0.07), 0 2px 4px -2px rgba(26, 23, 20, 0.05);
+	--pt-glass: rgb(255 248 233 / 0.78);
+	--pt-skew: -10deg;
+}
+/* moonlit */
+:root body.dark {
+	--pt-page: #0E0B06; --pt-surface: #171208; --pt-elevated: #211A0D; --pt-sunken: #2A2110;
+	--pt-hairline: #3A311C; --pt-hairline-strong: #5C5133;
+	--pt-fg: #F5EDDD; --pt-fg-muted: #C4B596; --pt-fg-subtle: #97886A;
+	--pt-accent-ink: #FFD166; --pt-accent-fill: #F5B84B; --pt-accent-subtle: #3B2D13;
+	--pt-tier-1: #F5B84B; --pt-tier-2: #F09A6B; --pt-tier-3: #6E9BE0; --pt-tier-4: #5FBF7A;
+	--pt-tier-1-soft: #4A3A16; --pt-tier-2-soft: #4A2E1C; --pt-tier-3-soft: #1E2C44; --pt-tier-4-soft: #1E3524;
+	--pt-live: #6EE7A0; --pt-loss: #F8A09B; --pt-loss-bg: #3B2920; --pt-win-bg: #253420;
+	--pt-hover: #241F15; --pt-selected: #2D281D; --pt-focus: #FB923C; --pt-blue: #659FF6;
+	--pt-on-accent: #0E0B06; --pt-scrim: rgb(0 0 0 / 0.5);
+	--pt-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+	--pt-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.35);
+	--pt-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+	--pt-glass: rgb(23 18 8 / 0.74);
+}
+
+/* UI icons: Lucide outlines on Font Awesome codepoints; unmapped icons fall back to Font Awesome */
+:root .fa:not(.showdex-module *) { font-family: 'PT Icons', FontAwesome; }
+/* Showdex keeps its own look: its root inherits the stock face again */
+:where(.showdex-module) { font-family: Verdana, Helvetica, Arial, sans-serif; }
+/* ======== shared surfaces ======== */
+/* ---------- type ---------- */
+/* icon-only window buttons (close, minimise, maximise) keep the browser font: their height comes from its line box */
+:root body,
+:root .button, :root .textbox, :root .checkbox, :root .folder .selectFolder,
+:where(button, input, select, textarea):where(:not(.showdex-module *, .closebutton, .minimizebutton, .maximizebutton)) { font-family: var(--pt-font-body); }
+:root .mainmenu.button, :root .tabbar .button, :root .mini-window-header, :root h1:not(.showdex-module *), :root h2:not(.showdex-module *), :root h3:not(.showdex-module *),
+:root .battle-controls h3, :root .controls h3, :root .teambuilder h3, :root .menugroup .label,
+:root .formatselect, :root .teamselect, :root .statbar strong, :root .trainer strong, :root .turn { font-family: var(--pt-font-heading); }
+
+/* ---------- ground ---------- */
+:root body { background: var(--pt-page) !important; color: var(--pt-fg); }
+:root .bgcredit { visibility: hidden; }
+
+/* ---------- top bar ---------- */
+:root .header, :root .header-vertical { background: var(--pt-surface); }
+:root .mini-header, :root .maintabbarbottom, :root .tabbar:after { background: var(--pt-surface); border-color: var(--pt-hairline); color: var(--pt-fg); box-shadow: var(--pt-shadow-sm); }
+:root .tabbar { color: var(--pt-fg); text-shadow: none; }
+:root .tabbar .button, :root .tabbar .button:hover, :root .tablist .button, :root .tablist .button:hover {
+	background: var(--pt-elevated); border-color: var(--pt-hairline); color: var(--pt-fg-muted); text-shadow: none; box-shadow: none; }
+:root .tabbar .button:hover, :root .tablist .button:hover { background: var(--pt-hover); color: var(--pt-fg); }
+:root .tabbar .button.cur, :root .tabbar .button.cur:hover, :root .tablist .button.cur, :root .tablist .button.cur:hover {
+	background: var(--pt-surface); color: var(--pt-accent-ink); border-color: var(--pt-hairline); box-shadow: none; }
+:root .userbar .username, :root .mini-header-right { color: var(--pt-fg); text-shadow: none; }
+:root .mini-header-right, :root .mini-header-left { border-color: var(--pt-hairline); }
+:root .closebutton, :root .minimizebutton, :root .maximizebutton { color: var(--pt-fg-subtle); }
+:root .closebutton:hover { color: var(--pt-loss); }
+:root .minimizebutton:hover, :root .maximizebutton:hover, :root .mini-window-header:hover .minimizebutton { color: var(--pt-fg); }
+:root .notification-badge { background: var(--pt-accent-fill); color: var(--pt-on-accent); }
+
+/* ---------- rooms and panels ---------- */
+:root .ps-room { border-color: var(--pt-hairline); }
+:root .ps-room.ps-room-light, :root .ps-room-light, :root .ps-room.ps-room-opaque, :root .ps-room-opaque,
+:root .tournament-box, :root .tournament-status, :root .pm-log-add, :root .battle-log-add {
+	background: var(--pt-surface); color: var(--pt-fg); }
+:root .chat-log, :root .readable-bg, :root .battle-log { background: var(--pt-surface); color: var(--pt-fg); }
+:root .ps-overlay { background: var(--pt-scrim); }
+:root .ps-popup, :root .base-select::picker(select), :root .teameditor-options-menu {
+	background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong); box-shadow: var(--pt-shadow-md); }
+:root .mainmessage { background: var(--pt-surface); color: var(--pt-fg); }
+:root hr:not(.showdex-module *) { border-color: var(--pt-hairline); }
+
+/* main menu */
+:root .menugroup { background: var(--pt-surface); color: var(--pt-fg); text-shadow: none; box-shadow: var(--pt-shadow-card); outline: 1px solid var(--pt-hairline); outline-offset: -1px; }
+:root .menugroup .label, :root .menugroup label { color: var(--pt-fg); }
+:root .mainmenu-footer, :root .mainmenufooter { color: var(--pt-fg-muted); text-shadow: none; }
+:root .mainmenu-footer a, :root .mainmenufooter a, :root .mainmenu-footer button { color: var(--pt-fg-muted); text-shadow: none; }
+:root .mainmenu-footer a:hover, :root .mainmenufooter a:hover { color: var(--pt-accent-ink); }
+:root .mini-window-header { background: var(--pt-elevated); color: var(--pt-fg-muted); border-color: var(--pt-hairline); }
+:root .mini-window-header:hover { background: var(--pt-hover); }
+:root .mini-window.focused .mini-window-header, :root .mini-window.focused .mini-window-header:hover { background: var(--pt-surface); color: var(--pt-fg); }
+:root .mini-window-body, :root .mini-window .mini-window-contents { background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline); }
+:root .mini-window.focused .mini-window-header, :root .mini-window.focused .mini-window-contents, :root .mini-window.focused .mini-window-body { border-color: var(--pt-hairline-strong); }
+:root .challenge { background: var(--pt-accent-subtle); color: var(--pt-fg); border-color: var(--pt-accent-fill); }
+:root .challenge.outgoing { background: var(--pt-tier-3-soft); color: var(--pt-fg); border-color: var(--pt-tier-3); }
+
+/* ---------- controls ---------- */
+:root .button {
+	background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong);
+	text-shadow: none; box-shadow: var(--pt-shadow-sm); }
+:root .button:hover, :root .button:active { background: var(--pt-hover); border-color: var(--pt-fg-subtle); color: var(--pt-fg); }
+:root .button:active { background: var(--pt-selected); }
+:root .button.disabled, :root .button.disabled:hover, :root .button:disabled, :root .button:disabled:hover {
+	background: var(--pt-elevated); border-color: var(--pt-hairline); color: var(--pt-fg-subtle); box-shadow: none; }
+:root .button.cur, :root .button.cur:hover, :root .button.cur:disabled { background: var(--pt-selected); color: var(--pt-fg); border-color: var(--pt-hairline-strong); box-shadow: none; }
+:root .button.notifying { background: var(--pt-accent-subtle); border-color: var(--pt-accent-fill); color: var(--pt-accent-ink); }
+:root .button.notifying:hover { background: var(--pt-tier-1-soft); }
+:root .button.alt-notifying { background: var(--pt-tier-3-soft); border-color: var(--pt-tier-3); }
+:root .button.subtle-notifying { color: var(--pt-accent-ink); }
+:root .button option, :root .button optgroup, :root .select option, :root .select optgroup { background: var(--pt-surface); color: var(--pt-fg); }
+:root .checkbox:hover, :root .menugroup .checkbox:hover { background: var(--pt-hover); color: var(--pt-fg); }
+:root .blocklink { color: var(--pt-fg); border-color: var(--pt-hairline); }
+:root .blocklink:hover, :root .blocklink.cur { background: var(--pt-hover); border-color: var(--pt-hairline-strong); }
+:root a:not(.showdex-module *), :root .ilink { color: var(--pt-accent-ink); }
+:root .subtle { color: var(--pt-fg-muted); }
+:root .textbox, :root .textbox-subtle[data-changed="1"], :root textarea.textbox-subtle:empty, :root input.textbox-subtle[value=""] {
+	background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong); box-shadow: inset 0 1px 1px rgba(36, 26, 12, 0.06); }
+:root .textbox:hover { background: var(--pt-surface); border-color: var(--pt-fg-subtle); box-shadow: inset 0 1px 1px rgba(36, 26, 12, 0.06); }
+:root .textbox:focus, :root .textbox:focus-visible { background: var(--pt-surface); border-color: var(--pt-focus); outline: 2px solid var(--pt-focus); outline-offset: 0; box-shadow: none; }
+:root .textbox-subtle { background: transparent; border-color: transparent; box-shadow: none; }
+:root .textbox tt { color: var(--pt-blue); }
+:root .textbox[aria-invalid="true"] { border-color: var(--pt-loss); background: var(--pt-loss-bg); color: var(--pt-loss); }
+:root pre.textbox.textbox-empty[placeholder]:before { color: var(--pt-fg-subtle); }
+:root .team:focus, :root .teamlist li.keyboard-focus .team { border-color: var(--pt-focus); box-shadow: 0 0 0 2px var(--pt-focus); }
+:root .option.sel, :root .option.cur, :root .base-select option:checked { background: var(--pt-accent-subtle); color: var(--pt-fg); }
+:root .fieldset { border-color: var(--pt-hairline-strong); }
+
+/* ---------- chat ---------- */
+:root .userlist li button:hover { background: var(--pt-hover); }
+:root .userlist li button:active { background: var(--pt-selected); }
+:root .userlist li.cur, :root .userlist li.cur button, :root .userlist li.cur button:hover { background: var(--pt-selected); }
+:root .userlist li em.group, :root .usergroup { color: var(--pt-fg-muted); }
+:root .userlist strong, :root .userlist span { text-shadow: none; }
+:root .unread { background: var(--pt-accent-subtle); }
+:root .message-pm { color: var(--pt-live); }
+:root .buttonmenu legend, :root .volume em { color: var(--pt-fg-muted); }
+
+/* scrollbars */
+html:root:not(.native-scrollbars) *::-webkit-scrollbar-thumb { background: var(--pt-fg-subtle); }
+html:root:not(.native-scrollbars) *::-webkit-scrollbar-track:hover { background: var(--pt-elevated); border-color: var(--pt-hairline); }
+
+/* ---------- battle chrome (scene art, sprites, HP bar colours untouched) ---------- */
+:root .battle-controls .whatdo { color: var(--pt-fg-muted); }
+:root .moveselect { color: var(--pt-accent-ink); }
+:root .switchselect, :root .shiftselect { color: var(--pt-blue); }
+:root .switchmenu button, :root .movebutton { color: var(--pt-fg); border-color: var(--pt-hairline-strong); text-shadow: none; box-shadow: var(--pt-shadow-sm); }
+/* move buttons keep PS's pale type tints in both modes, so their label stays dark */
+:root .movemenu button[class*="type-"] { color: var(--pt-tier-ink); }
+:root .switchmenu button { background: var(--pt-surface); }
+:root .switchmenu button:hover { background: var(--pt-hover); border-color: var(--pt-fg-subtle); }
+:root .switchmenu button.disabled, :root .switchmenu button:disabled, :root .movebutton.disabled, :root .movebutton:disabled {
+	background: var(--pt-elevated) !important; border-color: var(--pt-hairline) !important; color: var(--pt-fg-subtle) !important; }
+:root .switchmenu button .hpbar { border-color: var(--pt-hairline-strong); background: var(--pt-sunken); }
+:root .switchmenu button .hpbar span { background: var(--pt-live); }
+:root .megaevo { border-color: var(--pt-hairline-strong); color: var(--pt-fg); }
+:root .megaevo:hover { background: var(--pt-hover); border-color: var(--pt-fg-subtle); color: var(--pt-fg); }
+:root .timerbutton-on, :root .timerbutton-on:hover { color: var(--pt-loss); border-color: var(--pt-loss); }
+:root .battle-log .chat, :root .battle-log h2 { color: var(--pt-fg); }
+:root .battle-log h2 { background: var(--pt-elevated); border-color: var(--pt-hairline); }
+:root .battle-log .spacer, :root .battle-history { color: var(--pt-fg); }
+:root .battle-log .message-error { color: var(--pt-loss); }
+:root .turn { background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong); text-shadow: none; box-shadow: var(--pt-shadow-md); }
+:root .messagebar { background: var(--pt-glass); color: var(--pt-fg); border-color: var(--pt-hairline-strong); }
+:root .rightbar, :root .leftbar { background: transparent; }
+:root #tooltipwrapper .tooltip { background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong); box-shadow: var(--pt-shadow-md); }
+:root #tooltipwrapper .tooltip h2 { color: var(--pt-fg); border-color: var(--pt-hairline); }
+:root #tooltipwrapper .tooltip p small { color: var(--pt-fg-muted); }
+:root .overlay-controls-list, :root .overlay-controls .movecontrols, :root .overlay-controls .switchcontrols, :root .overlay-controls .targetcontrols, :root .overlay-controls .teamcontrols, :root .overlay-controls .whatdo { background: var(--pt-glass); color: var(--pt-fg); }
+
+/* ---------- teambuilder ---------- */
+:root .folderlist .foldersep:before, :root .folderlistafter:before, :root .folderlistbefore:before, :root .folderhack1, :root .folderhack2,
+:root .folderpane .text, :root .folderpane h3, :root .folder .selectFolder { background: var(--pt-sunken); color: var(--pt-fg); }
+:root .folder .selectFolder:hover { background: var(--pt-selected); }
+:root .folder .selectFolder.active, :root .folder .selectFolder:active { background: var(--pt-fg); color: var(--pt-surface); }
+:root .folder.cur .selectFolder, :root .folder.cur .selectFolder:hover, :root .folder.cur .selectFolder:active { background: transparent; color: var(--pt-accent-ink); }
+:root .folderpane i { color: var(--pt-fg-muted); }
+:root .setdetails, :root .setstats { background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong); box-shadow: none; }
+:root .setdetails:hover, :root .setstats:hover { background: var(--pt-hover); border-color: var(--pt-fg-subtle); box-shadow: none; }
+:root .setdetails:active, :root .setstats:active { background: var(--pt-selected); border-color: var(--pt-focus); box-shadow: none; }
+:root .setdetails .detailcell + .detailcell { border-color: var(--pt-hairline); }
+:root .statrow .statrow-head em { color: var(--pt-fg-muted); }
+:root .searchresults, :root .team-focus-editor { background: var(--pt-elevated); border-color: var(--pt-hairline-strong); box-shadow: var(--pt-shadow-md); }
+:root .utilichart h3, :root .dexentry h3, :root .resultheader h3 { background: var(--pt-sunken); color: var(--pt-fg); border-color: var(--pt-hairline-strong); text-shadow: none; box-shadow: none; }
+:root .teambuilder-results .result a.hover, :root .teambuilder-results .result a:hover { background: var(--pt-hover); border-color: var(--pt-hairline-strong); color: var(--pt-fg); }
+:root .teambuilder-results .result a.cur { background: var(--pt-accent-subtle); border-color: var(--pt-accent-fill); }
+:root .utilichart .col, :root .utilichart .namecol, :root .utilichart .pokemonnamecol { color: var(--pt-fg); }
+:root .set-form .set-field.incomplete { color: var(--pt-loss); border-color: var(--pt-loss); }
+:root .teaminnertextbox { border-color: var(--pt-focus); box-shadow: 0 0 0 2px var(--pt-focus); }
+:root .sample-sets { border-color: var(--pt-hairline-strong); }
+
+/* format and team pickers */
+:root .select, :root .team { font-family: var(--pt-font-body); background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong); box-shadow: var(--pt-shadow-sm); }
+:root .select:hover, :root .select:hover .team, :root a.team:hover, :root button.team:hover, :root .teamlist li.keyboard-focus .team { background: var(--pt-hover); border-color: var(--pt-fg-subtle); color: var(--pt-fg); }
+:root .select:active, :root .select:active .team, :root a.team:active, :root button.team:active { background: var(--pt-selected); box-shadow: none; }
+:root .select:before { font-family: 'PT Icons', FontAwesome; color: var(--pt-fg-subtle); }
+:root .select:disabled, :root .select:disabled:hover { background: var(--pt-elevated); border-color: var(--pt-hairline); color: var(--pt-fg-subtle); box-shadow: none; }
+:root .select.preselected, :root .select:disabled.preselected { color: var(--pt-fg); }
+:root .team strong { color: var(--pt-fg); text-shadow: none; }
+
+/* ======== variant B: Character Select ======== */
+:root { --pt-font-body: 'PT Geist', Verdana, Helvetica, Arial, sans-serif; --pt-font-heading: 'PT Geist', Verdana, Helvetica, Arial, sans-serif; }
+:root .mainmenu.button, :root .mini-window-header { font-weight: 600; }
+:root .header { background: var(--pt-glass); backdrop-filter: blur(18px) saturate(1.25); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5); }
+:root .maintabbarbottom { background: var(--pt-surface); box-shadow: var(--pt-shadow-md); }
+
+/* plates */
+:root .tabbar .button, :root .tabbar .button:hover, :root .tabbar .button.cur, :root .tabbar .button.cur:hover,
+:root body .button.mainmenu, :root body .button.mainmenu:hover, :root body .button.mainmenu.disabled,
+:root .switchmenu button, :root .switchmenu button:hover {
+	background: transparent !important; border-color: transparent !important; box-shadow: none !important; isolation: isolate; text-shadow: none; }
+:root .tabbar .button::before, :root body .button.mainmenu::before, :root .switchmenu button::before {
+	content: ''; position: absolute; inset: -1px; z-index: -1; transform: skewX(var(--pt-skew)); border-radius: 4px;
+	background: var(--pt-surface); border: 1px solid var(--pt-hairline-strong); box-shadow: var(--pt-shadow-sm); pointer-events: none; }
+:root body .button.mainmenu, :root .switchmenu button { position: relative; }
+:root .tabbar .button { color: var(--pt-fg-muted); }
+:root .tabbar .button::before { background: var(--pt-elevated); border-color: var(--pt-hairline); box-shadow: none; border-radius: 3px 3px 0 0; }
+:root .tabbar .button:hover::before { background: var(--pt-hover); }
+:root .tabbar .button.cur { color: var(--pt-tier-ink); }
+:root .tabbar .button.cur::before { background: var(--pt-tier-1); border-color: var(--pt-tier-1); }
+:root body .button.mainmenu { color: var(--pt-fg); }
+:root body .button.mainmenu:hover::before { background: var(--pt-hover); border-color: var(--pt-fg-subtle); }
+:root body .button.mainmenu1.big { color: var(--pt-on-accent); }
+:root body .button.mainmenu1.big::before { background: var(--pt-accent-fill); border-color: var(--pt-accent-ink); box-shadow: var(--pt-shadow-md); }
+:root body .button.mainmenu1.big:hover::before { filter: brightness(1.06); }
+:root body .button.mainmenu.disabled { color: var(--pt-fg-subtle); }
+:root body .button.mainmenu.disabled::before { background: var(--pt-elevated); border-color: var(--pt-hairline); box-shadow: none; filter: none; }
+:root .switchmenu button:hover::before { background: var(--pt-hover); border-color: var(--pt-fg-subtle); }
+:root .switchmenu button.disabled::before, :root .switchmenu button:disabled::before { background: var(--pt-elevated); border-color: var(--pt-hairline); box-shadow: none; }
+:root .switchmenu button.disabled, :root .switchmenu button:disabled { background: transparent !important; border-color: transparent !important; }
+:root .turn { background: var(--pt-tier-1); color: var(--pt-tier-ink); border-color: var(--pt-tier-1); }
+:root .menugroup { border-radius: 12px; }
+:root body.dark .switchmenu button::before, :root body.dark .button.mainmenu:not(.big)::before { background: var(--pt-sunken); border-color: var(--pt-hairline-strong); }
+:root body.dark .tabbar .button:not(.cur)::before { background: var(--pt-sunken); border-color: var(--pt-hairline-strong); }
+
+/* ======== popups, tournaments ======== */
+:root .ps-popup:focus, :root .ps-popup:focus-visible { outline-color: var(--pt-focus); }
+:root .tournament-wrapper, :root .tournament-box, :root .tournament-status { border-color: var(--pt-hairline-strong); }
+:root .tournament-box { box-shadow: var(--pt-shadow-md); }
+:root .tournament-status { background: var(--pt-elevated); color: var(--pt-fg-muted); }
+:root .tournament-title { color: var(--pt-fg); }
+:root .tournament-title:hover { background: var(--pt-hover); }
+:root .tournament-tools { border-color: var(--pt-hairline-strong); }
+:root .tournament-bracket-table, :root .tournament-bracket-table td, :root .tournament-bracket-table th { border-color: var(--pt-hairline-strong); }
+:root .tournament-bracket-table-cell-result-win { background-color: var(--pt-win-bg); color: var(--pt-fg); }
+:root .tournament-bracket-table-cell-result-draw { background-color: var(--pt-tier-1-soft); color: var(--pt-fg); }
+:root .tournament-bracket-table-cell-result-loss { background-color: var(--pt-loss-bg); color: var(--pt-fg); }
+:root .tournament-bracket-tree-link { stroke: var(--pt-hairline-strong); }
+:root .tournament-bracket-tree-link-active { stroke: var(--pt-accent-fill); }
+:root .tournament-bracket-tree-abbreviated { fill: var(--pt-fg-subtle); }
+:root .tournament-bracket-tree-node rect { fill: var(--pt-sunken); stroke: var(--pt-hairline-strong); }
+:root .tournament-bracket-tree-node a rect { fill: var(--pt-tier-3-soft); stroke: var(--pt-tier-3); }
+:root .tournament-bracket-tree-node a:hover rect { fill: var(--pt-hover); stroke: var(--pt-fg-subtle); }
+:root .tournament-bracket-tree-node-match-available rect, :root .tournament-bracket-tree-node-match-challenging rect { fill: var(--pt-tier-1-soft); stroke: var(--pt-tier-1); }
+:root .tournament-bracket-tree-node rect.tournament-bracket-tree-win { fill: var(--pt-win-bg); stroke: var(--pt-live); }
+:root .tournament-bracket-tree-node rect.tournament-bracket-tree-loss, :root .tournament-bracket-tree-node rect.tournament-bracket-tree-draw { fill: var(--pt-elevated); stroke: var(--pt-hairline-strong); }
+:root .tournament-bracket-tree-node text { fill: var(--pt-fg); }
+:root .tournament-bracket-tree-node a, :root .tournament-bracket-tree-node a text, :root .tournament-bracket-tree-node a:hover text { color: var(--pt-blue); fill: var(--pt-blue); }
+
+/* ======== replay viewer page (replay.html) ======== */
+:root .plc-replay-header a.plc-replay-home { color: var(--pt-fg); }
+:root .plc-replay-title { font-family: var(--pt-font-heading); }
+:root .plc-replay-format, :root .plc-replay-footer { color: var(--pt-fg-muted); }
+:root .plc-replay-status { background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong); }
+:root .replay-controls button, :root .replay-controls-2 button { font-family: var(--pt-font-body); }
+:root .replay-controls button { background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong); border-style: solid; border-radius: 4px; box-shadow: var(--pt-shadow-sm); }
+:root .replay-controls button:hover { background: var(--pt-hover); border-color: var(--pt-fg-subtle); }
+:root .replay-controls button:disabled { background: var(--pt-elevated); color: var(--pt-fg-subtle); border-color: var(--pt-hairline); box-shadow: none; }
+:root .chooser { background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong); }
+:root .chooser em { background: var(--pt-elevated); color: var(--pt-fg-muted); border-color: var(--pt-hairline); }
+:root .chooser button { color: var(--pt-fg); }
+:root .chooser button:hover { background: var(--pt-hover); border-color: var(--pt-fg-subtle); color: var(--pt-fg); }
+:root .chooser button.sel, :root .chooser button.sel:hover { background: var(--pt-tier-1); border-color: var(--pt-tier-1); color: var(--pt-tier-ink); }
+
+/* ======== native UI (checkboxes, pickers, viewport) follows the theme ======== */
+:root:has(body.dark) { color-scheme: dark; }
+:root body { accent-color: var(--pt-accent-fill); }
+/* Standard scrollbar colours only where the client draws no ::-webkit-scrollbar (Firefox; phone widths), since
+   scrollbar-color switches those pseudo-elements off and their width with them. Thumb keeps >= 3:1 against the panels. */
+@supports not selector(::-webkit-scrollbar) {
+	:root body, :root body * { scrollbar-color: var(--pt-fg-subtle) transparent; }
+}
+@media (max-width: 499px) {
+	:root body, :root body * { scrollbar-color: var(--pt-fg-subtle) transparent; }
+}
+
+/* ======== forced colours (Windows High Contrast): plates off, system borders on ======== */
+@media (forced-colors: active) {
+	:root .tabbar .button::before, :root body .button.mainmenu::before, :root .switchmenu button::before { content: none; }
+	:root .tabbar .button, :root .tabbar .button.cur, :root body .button.mainmenu, :root .switchmenu button { border-color: ButtonBorder !important; }
+}

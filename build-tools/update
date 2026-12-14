@@ -280,7 +280,8 @@ function insertNews(html) {
 indexOldContents = insertNews(indexOldContents);
 indexNewContents = insertNews(indexNewContents);
 
-const customHead = readOptionalFile('config/head-custom.html');
+// PLC-PATCH: cachebust the stylesheet links in head-custom.html (PokéTools theme) like the rest of index.html
+const customHead = cachebust(readOptionalFile('config/head-custom.html'), 'play.pokemonshowdown.com');
 if (indexTestContents) {
 	const customTestHead = hasTestHead ? readOptionalFile('config/head-custom-test.html') : customHead;
 	indexTestContents = insertNews(indexTestContents);
