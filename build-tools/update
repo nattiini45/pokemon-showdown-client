@@ -257,6 +257,9 @@ indexNewContents = cachebust(indexNewContents, 'play.pokemonshowdown.com');
 let crossprotocolContents = fs.readFileSync('play.pokemonshowdown.com/crossprotocol.html', UTF8);
 crossprotocolContents = cachebust(crossprotocolContents, 'play.pokemonshowdown.com');
 let replayEmbedContents = fs.readFileSync('play.pokemonshowdown.com/js/replay-embed.js', UTF8);
+// PLC-PATCH: replay viewer page for battles recorded by PokéTools (served as /replay/<battleId>)
+let plcReplayContents = fs.readFileSync('play.pokemonshowdown.com/plc-replay.html', UTF8);
+plcReplayContents = cachebust(plcReplayContents, 'play.pokemonshowdown.com');
 replayEmbedContents = replayEmbedContents.replace(/play\.pokemonshowdown\.com/g, routes.client);
 
 process.stdout.write("and news... ");
@@ -298,6 +301,8 @@ const injectPlcMeta = html => html
 
 indexOldContents = injectPlcMeta(indexOldContents);
 indexNewContents = injectPlcMeta(indexNewContents);
+plcReplayContents = injectPlcMeta(plcReplayContents);
+plcReplayContents = plcReplayContents.replace(/<!-- config\/head-custom\.html -->/g, () => customHead);
 
 fs.writeFileSync('play.pokemonshowdown.com/caches/index-old.html', indexOldContents);
 if (indexTestContents) {
@@ -308,6 +313,7 @@ if (indexTestContents) {
 fs.writeFileSync('play.pokemonshowdown.com/caches/index-new.html', indexNewContents);
 // PLC-PATCH: write static index.html for Caddy file_server root
 fs.writeFileSync('play.pokemonshowdown.com/index.html', indexNewContents);
+fs.writeFileSync('play.pokemonshowdown.com/replay.html', plcReplayContents);
 fs.writeFileSync('play.pokemonshowdown.com/caches/crossprotocol.html', crossprotocolContents);
 fs.writeFileSync('play.pokemonshowdown.com/js/replay-embed.js', replayEmbedContents);
 

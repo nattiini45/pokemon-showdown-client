@@ -41,6 +41,7 @@ Config.sourceRepo = 'https://github.com/nattiini45/pokemon-showdown-client';
 			}
 		} catch (e) {}
 	}
+	Config.plcApiOrigin = apiOrigin;
 	Config.assertionUrl = apiOrigin + '/api/showdown/assertion';
 	Config.signInUrl = apiOrigin + '/auth/signin?callbackUrl=/showdown';
 	Config.profileSettingsUrl = apiOrigin + '/settings';
