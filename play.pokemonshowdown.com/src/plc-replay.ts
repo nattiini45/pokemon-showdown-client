@@ -82,16 +82,15 @@ const PLCReplays = {
 			return;
 		}
 		this.showStatus("Loading replay...");
-		fetch(url, { credentials: 'omit' }).then(response => {
-			if (response.status === 404) throw new Error('not-found');
-			if (!response.ok) throw new Error('unavailable');
-			return response.json();
-		}).then((data: unknown) => {
-			if (!PLCReplayUtils.isReplayData(data)) throw new Error('unavailable');
+		$.ajax({ url, dataType: 'json', cache: true, xhrFields: { withCredentials: false } }).done((data: unknown) => {
+			if (!PLCReplayUtils.isReplayData(data)) {
+				this.showStatus("The replay could not be loaded. Please try again later.");
+				return;
+			}
 			this.showStatus('');
 			this.init(data);
-		}).catch((err: Error) => {
-			this.showStatus(err?.message === 'not-found' ?
+		}).fail((xhr: JQuery.jqXHR) => {
+			this.showStatus(xhr.status === 404 ?
 				"This replay is not available. It may not be recorded yet, or it was removed." :
 				"The replay could not be loaded. Please try again later.");
 		});
