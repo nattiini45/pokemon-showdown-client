@@ -8,7 +8,7 @@
 import { PS, PSRoom, type RoomID, type Team } from "./client-main";
 import { PSPanelWrapper, PSRoomPanel } from "./panels";
 import { PSTeambuilder, TeamBox } from "./panel-teamdropdown";
-import { Dex, PSUtils, TL, toID, type ID } from "./battle-dex";
+import { Dex, PSUtils, teambuilderFormatId, TL, toID, type ID } from "./battle-dex";
 import { Teams } from "./battle-teams";
 import { BattleLog } from "./battle-log";
 import { TeamEditorState } from "./battle-team-editor";
@@ -523,7 +523,7 @@ class TeambuilderPanel extends PSRoomPanel<TeambuilderRoom> {
 			let isBox = false;
 			if (bracketIndex >= 0) {
 				format = name.slice(1, bracketIndex);
-				if (!format.startsWith('gen')) format = 'gen6' + format;
+				format = teambuilderFormatId(format);
 				if (format.endsWith('-box')) {
 					format = format.slice(0, -4);
 					isBox = true;

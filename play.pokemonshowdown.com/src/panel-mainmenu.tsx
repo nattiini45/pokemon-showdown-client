@@ -17,7 +17,7 @@ import type { ChatRoom } from "./panel-chat";
 import type { LadderFormatRoom } from "./panel-ladder";
 import type { RoomsRoom } from "./panel-rooms";
 import { TeamBox, type SelectType } from "./panel-teamdropdown";
-import { Dex, TL, toID, type ID } from "./battle-dex";
+import { Dex, teambuilderFormatId, TL, toID, type ID } from "./battle-dex";
 import type { Args } from "./battle-text-parser";
 import { BattleLog } from "./battle-log"; // optional
 
@@ -308,8 +308,9 @@ export class MainMenuRoom extends PSRoom {
 				let teambuilderFormatName = '';
 				if (isTeambuilderFormat) {
 					teambuilderFormatName = name;
-					if (!id.startsWith('gen')) {
-						teambuilderFormatName = '[Gen 6] ' + name;
+					const genId = teambuilderFormatId(id);
+					if (genId !== id) {
+						teambuilderFormatName = `[Gen ${genId.charAt(3)}] ${name}`;
 					}
 					let parenPos = teambuilderFormatName.indexOf('(');
 					if (parenPos > 0 && name.endsWith(')')) {
@@ -327,6 +328,9 @@ export class MainMenuRoom extends PSRoom {
 								team,
 								section,
 								column,
+								searchShow: false,
+								challengeShow: false,
+								tournamentShow: false,
 								rated: false,
 								isTeambuilderFormat: true,
 								effectType: 'Format',
