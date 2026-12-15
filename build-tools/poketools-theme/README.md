@@ -10,11 +10,13 @@ binary assets next to it. Both need Python 3 with `fonttools` and `brotli`.
   backgrounds, border colours, radii, shadows, outlines, font family and pseudo-element plates only.
 - `PT Geist` is scaled (`size-adjust`, regular and bold faces separately) to Verdana's average advance width and
   carries Verdana's ascent and descent, so text runs and line boxes keep the stock size.
-- Every selector starts with `:root:where(:not([data-plc-look="classic"]))`: `:root` outranks the stock `.dark ...`
-  rules without `!important`, and the `:where()` part adds no specificity but switches the rule off when the player
-  picks Options → Appearance → Look → Classic Showdown. The inline script in `config/head-custom.html` sets that
-  attribute from the stored pref (`plclook` in `showdown_prefs`) before the stylesheet, so Classic never paints the
-  theme. Only rules that set nothing but `--pt-*` tokens may skip the gate; `test/poketools-look.test.js` checks it.
+- Every selector starts with `:root:where(:not([data-plc-look="classic"]:not(.plc-embed)))`: `:root` outranks the
+  stock `.dark ...` rules without `!important`, and the `:where()` part adds no specificity but switches the rule off
+  when the player picks Options → Appearance → Look → Classic Showdown. The inline script in `config/head-custom.html`
+  sets that attribute from the stored pref (`plclook` in `showdown_prefs`) before the stylesheet, so Classic never
+  paints the theme. The replay player that PokéTools match pages frame (`replay.html?embed=1`, `:root.plc-embed`)
+  always keeps the theme: the script leaves Classic unset there and the gate skips `.plc-embed`. Only rules that set
+  nothing but `--pt-*` tokens may skip the gate; `test/poketools-look.test.js` checks it.
 - Showdex (`.showdex-module`) keeps its own look.
 - Sprites, type icons, item icons, HP bars and the battle scene are untouched.
 
