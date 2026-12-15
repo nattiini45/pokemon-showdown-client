@@ -184,6 +184,7 @@ html:root:where(:not([data-plc-look="classic"]:not(.plc-embed))):not(.native-scr
 :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .battle-log .message-error { color: var(--pt-loss); }
 :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .turn { background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong); text-shadow: none; box-shadow: var(--pt-shadow-md); }
 :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .messagebar { background: var(--pt-glass); color: var(--pt-fg); border-color: var(--pt-hairline-strong); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .messagebar strong { color: var(--pt-fg); }
 :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .rightbar, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .leftbar { background: transparent; }
 :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) #tooltipwrapper .tooltip { background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong); box-shadow: var(--pt-shadow-md); }
 :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) #tooltipwrapper .tooltip h2 { color: var(--pt-fg); border-color: var(--pt-hairline); }
