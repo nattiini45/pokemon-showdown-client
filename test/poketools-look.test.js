@@ -45,7 +45,10 @@ function runHeadScript(storedPrefs, opts = {}) {
 			if (opts.storageThrows) throw new Error('SecurityError');
 			return key === 'showdown_prefs' ? storedPrefs : null;
 		} },
-		document: { documentElement: { setAttribute: (k, v) => { attrs[k] = v; } } },
+		document: { documentElement: {
+			setAttribute: (k, v) => { attrs[k] = v; },
+			removeAttribute: k => { delete attrs[k]; },
+		} },
 		location: { search: opts.search || '' },
 		window: win,
 		JSON,
