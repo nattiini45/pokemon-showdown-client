@@ -238,7 +238,7 @@ html:root:where(:not([data-plc-look="classic"]:not(.plc-embed))):not(.native-scr
 :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button { color: var(--pt-fg-muted); }
 :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button::before { background: var(--pt-elevated); border-color: var(--pt-hairline); box-shadow: none; border-radius: 3px 3px 0 0; }
 :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button:hover::before { background: var(--pt-hover); }
-:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button.cur { color: var(--pt-tier-ink); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button.cur, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button.cur:hover { color: var(--pt-tier-ink); }
 :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button.cur::before { background: var(--pt-tier-1); border-color: var(--pt-tier-1); }
 :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body .button.mainmenu { color: var(--pt-fg); }
 :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body .button.mainmenu:hover::before { background: var(--pt-hover); border-color: var(--pt-fg-subtle); }
