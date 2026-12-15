@@ -74,6 +74,21 @@ describe('PokéTools look switch', () => {
 		assert(headCustom.indexOf('<script>') < headCustom.indexOf('/style/poketools/theme.css'));
 	});
 
+	it('splices the theme into <head> of the client and the replay page, so it applies before first paint', () => {
+		for (const page of ['index-new.html', 'plc-replay.html']) {
+			const html = fs.readFileSync(path.resolve(__dirname, '../play.pokemonshowdown.com', page), 'utf8');
+			const marker = html.indexOf('<!-- config/head-custom.html -->');
+			assert(marker >= 0, `${page} has no head-custom marker`);
+			assert(marker < html.indexOf('</head>'), `${page} splices head-custom.html after </head>`);
+		}
+	});
+
+	it('keeps a client copy of the theme in <body>, after the sheets linkStyle() appends to <head>', () => {
+		const html = fs.readFileSync(path.resolve(__dirname, '../play.pokemonshowdown.com/index-new.html'), 'utf8');
+		assert(html.includes('document.head.appendChild(linkEl)'));
+		assert(html.lastIndexOf('<!-- config/head-custom.html -->') > html.indexOf('<body>'));
+	});
+
 	it('marks the page Classic only when the pref says so', () => {
 		assert.deepEqual(runHeadScript(JSON.stringify({ theme: 'dark', plclook: 'classic' })), { 'data-plc-look': 'classic' });
 		assert.deepEqual(runHeadScript(JSON.stringify({ theme: 'dark' })), {});

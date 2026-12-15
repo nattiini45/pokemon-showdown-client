@@ -40,6 +40,8 @@ https://psim.us/dev
 	<!--[if lte IE 8]><script>
 		window.Config = {"oldie": true};
 	</script><![endif]-->
+	<!-- PLC-PATCH: config/head-custom.html is also spliced here, so the PokéTools theme applies before first paint. The copy in <body> stays: it keeps the theme after the sheets linkStyle() adds, so equal-specificity rules resolve as before. -->
+	<!-- config/head-custom.html -->
 </head><body>
 	<div id="ps-frame">
 		<div id="header" class="header">
