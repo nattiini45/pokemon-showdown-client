@@ -147,6 +147,65 @@ build-tools/update writes this template to replay.html; the host serves it as /r
 				border-right: 0;
 			}
 		}
+		/* ?embed=1: the PokéTools match-page player (src/plc-replay.ts). */
+		:root.plc-embed body {
+			background: transparent !important;
+		}
+		.plc-embed .plc-replay {
+			max-width: none;
+			padding: 0;
+		}
+		.plc-embed .plc-replay-header,
+		.plc-embed .plc-replay-wrapper .colorchooser {
+			display: none !important;
+		}
+		.plc-embed .plc-replay-status {
+			margin: 0;
+		}
+		.plc-embed .plc-replay-footer {
+			margin: 4px 0 0;
+			text-align: right;
+			font-size: 8pt;
+		}
+		.plc-embed .plc-replay-wrapper .replay-controls-2 {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px;
+		}
+		.plc-embed .plc-replay-wrapper .replay-controls-2 .chooser {
+			float: none;
+			display: flex;
+			max-width: 100%;
+			height: auto;
+			margin: 0;
+		}
+		.plc-embed .plc-replay-wrapper .chooser em {
+			float: none;
+			display: flex;
+			align-items: center;
+			height: auto;
+			padding: 4px 6px;
+		}
+		.plc-embed .plc-replay-wrapper .chooser div {
+			float: none;
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			padding: 3px 2px;
+		}
+		@media (max-width: 660px) {
+			.plc-embed .plc-replay-status,
+			.plc-embed .plc-replay-footer,
+			.plc-embed .plc-replay-wrapper .replay-controls,
+			.plc-embed .plc-replay-wrapper .replay-controls-2,
+			.plc-embed .plc-replay-wrapper .battle-log {
+				margin-left: 0;
+				margin-right: 0;
+			}
+			.plc-embed .plc-replay-wrapper .battle-log {
+				height: 200px;
+			}
+		}
 	</style>
 	<!-- config/head-custom.html -->
 </head><body>

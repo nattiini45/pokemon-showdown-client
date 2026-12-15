@@ -68,3 +68,62 @@ describe('PLCReplayUtils.isReplayData', () => {
 		assert.equal(PLCReplayUtils.title(replay), 'Red vs. Blue - Replay');
 	});
 });
+
+describe('PLCReplayUtils.sourceFromLocation', () => {
+	it('reads a public replay.pokemonshowdown.com id from /replay/ps/<replayId>', () => {
+		assert.deepEqual(
+			{...PLCReplayUtils.sourceFromLocation('/replay/ps/gen9ou-2729047757', '')},
+			{kind: 'ps', id: 'gen9ou-2729047757'}
+		);
+		assert.deepEqual(
+			{...PLCReplayUtils.sourceFromLocation('/replay/ps/smogtours-gen8bdspou-123456/', '')},
+			{kind: 'ps', id: 'smogtours-gen8bdspou-123456'}
+		);
+	});
+
+	it('keeps /replay/<battleId> a PokéTools battle', () => {
+		assert.deepEqual(
+			{...PLCReplayUtils.sourceFromLocation('/replay/battle-plcgen9ouv1-42', '')},
+			{kind: 'plc', id: 'battle-plcgen9ouv1-42'}
+		);
+	});
+
+	it('refuses private, malformed and path-changing PS ids', () => {
+		assert.equal(PLCReplayUtils.sourceFromLocation('/replay/ps/gen9ou-2729047757-abcdefghijklmnopqrstuvwxyz012345pw', ''), null);
+		assert.equal(PLCReplayUtils.sourceFromLocation('/replay/ps/Gen9OU-2729047757', ''), null);
+		assert.equal(PLCReplayUtils.sourceFromLocation('/replay/ps/gen9ou', ''), null);
+		assert.equal(PLCReplayUtils.sourceFromLocation('/replay/ps/..%2Fapi-1', ''), null);
+		assert.equal(PLCReplayUtils.sourceFromLocation('/replay/ps/gen9ou-1%3Fx%3D1', ''), null);
+		assert.equal(PLCReplayUtils.sourceFromLocation('/replay/ps/gen9ou-1/extra', ''), null);
+		assert.equal(PLCReplayUtils.sourceFromLocation(`/replay/ps/gen9ou-${'1'.repeat(16)}`, ''), null);
+		assert.equal(PLCReplayUtils.sourceFromLocation('/replay/ps/%E0%A4%A', ''), null);
+	});
+});
+
+describe('PLCReplayUtils.psReplayUrl', () => {
+	it('reads the replay JSON from replay.pokemonshowdown.com', () => {
+		assert.equal(PLCReplayUtils.psReplayUrl('gen9ou-2729047757'), 'https://replay.pokemonshowdown.com/gen9ou-2729047757.json');
+	});
+});
+
+describe('PLCReplayUtils.embedOptions', () => {
+	it('reads ?embed=1 and ?theme=light|dark', () => {
+		assert.deepEqual({...PLCReplayUtils.embedOptions('?embed=1&theme=dark')}, {embed: true, theme: 'dark'});
+		assert.deepEqual({...PLCReplayUtils.embedOptions('?theme=light&embed=1')}, {embed: true, theme: 'light'});
+		assert.deepEqual({...PLCReplayUtils.embedOptions('')}, {embed: false, theme: null});
+	});
+
+	it('ignores other values', () => {
+		assert.deepEqual({...PLCReplayUtils.embedOptions('?embed=10&theme=darker')}, {embed: false, theme: null});
+		assert.deepEqual({...PLCReplayUtils.embedOptions('?theme=dark%22')}, {embed: false, theme: null});
+	});
+});
+
+describe('PLCReplayUtils.parentOrigin', () => {
+	it('posts only to a plain PokéTools origin', () => {
+		assert.equal(PLCReplayUtils.parentOrigin('https://plc-toolkit.com'), 'https://plc-toolkit.com');
+		assert.equal(PLCReplayUtils.parentOrigin('*'), null);
+		assert.equal(PLCReplayUtils.parentOrigin('https://plc-toolkit.com/path'), null);
+		assert.equal(PLCReplayUtils.parentOrigin(undefined), null);
+	});
+});
