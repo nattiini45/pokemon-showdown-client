@@ -8,6 +8,11 @@
  * behind their buttons. Fonts carry Verdana's vertical metrics and are scaled to its average advance width; the icon
  * font carries Font Awesome 4.7's advance widths. Sprites, type icons, item icons and the battle scene are untouched.
  * Showdex (.showdex-module) keeps its own look.
+ *
+ * Look switch: every rule is gated on :root:where(:not([data-plc-look="classic"]:not(.plc-embed))), which adds no
+ * specificity. Options > Appearance > Look > Classic Showdown sets that attribute (config/head-custom.html does it
+ * before first paint from the stored pref), and the client is stock again. The PokéTools match-page replay embed
+ * (:root.plc-embed, replay.html?embed=1 in a frame) always keeps the theme. Only --pt-* token rules are ungated.
  */
 /* Each face is scaled (size-adjust) to Verdana's average advance width, regular and bold separately, and carries
    Verdana's ascent and descent, so text runs keep Verdana's widths and line boxes. */
@@ -51,256 +56,374 @@
 }
 
 /* UI icons: Lucide outlines on Font Awesome codepoints; unmapped icons fall back to Font Awesome */
-:root .fa:not(.showdex-module *) { font-family: 'PT Icons', FontAwesome; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .fa:not(.showdex-module *) { font-family: 'PT Icons', FontAwesome; }
 /* Showdex keeps its own look: its root inherits the stock face again */
-:where(.showdex-module) { font-family: Verdana, Helvetica, Arial, sans-serif; }
+:where(:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .showdex-module) { font-family: Verdana, Helvetica, Arial, sans-serif; }
 /* ======== shared surfaces ======== */
 /* ---------- type ---------- */
 /* icon-only window buttons (close, minimise, maximise) keep the browser font: their height comes from its line box */
-:root body,
-:root .button, :root .textbox, :root .checkbox, :root .folder .selectFolder,
-:where(button, input, select, textarea):where(:not(.showdex-module *, .closebutton, .minimizebutton, .maximizebutton)) { font-family: var(--pt-font-body); }
-:root .mainmenu.button, :root .tabbar .button, :root .mini-window-header, :root h1:not(.showdex-module *), :root h2:not(.showdex-module *), :root h3:not(.showdex-module *),
-:root .battle-controls h3, :root .controls h3, :root .teambuilder h3, :root .menugroup .label,
-:root .formatselect, :root .teamselect, :root .statbar strong, :root .trainer strong, :root .turn { font-family: var(--pt-font-heading); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body,
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .button, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .textbox, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .checkbox, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .folder .selectFolder,
+:where(:root:where(:not([data-plc-look="classic"]:not(.plc-embed)))) :where(button, input, select, textarea):where(:not(.showdex-module *, .closebutton, .minimizebutton, .maximizebutton)) { font-family: var(--pt-font-body); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mainmenu.button, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mini-window-header, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) h1:not(.showdex-module *), :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) h2:not(.showdex-module *), :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) h3:not(.showdex-module *),
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .battle-controls h3, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .controls h3, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .teambuilder h3, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .menugroup .label,
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .formatselect, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .teamselect, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .statbar strong, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .trainer strong, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .turn { font-family: var(--pt-font-heading); }
 
 /* ---------- ground ---------- */
-:root body { background: var(--pt-page) !important; color: var(--pt-fg); }
-:root .bgcredit { visibility: hidden; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body { background: var(--pt-page) !important; color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .bgcredit { visibility: hidden; }
 
 /* ---------- top bar ---------- */
-:root .header, :root .header-vertical { background: var(--pt-surface); }
-:root .mini-header, :root .maintabbarbottom, :root .tabbar:after { background: var(--pt-surface); border-color: var(--pt-hairline); color: var(--pt-fg); box-shadow: var(--pt-shadow-sm); }
-:root .tabbar { color: var(--pt-fg); text-shadow: none; }
-:root .tabbar .button, :root .tabbar .button:hover, :root .tablist .button, :root .tablist .button:hover {
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .header, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .header-vertical { background: var(--pt-surface); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mini-header, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .maintabbarbottom, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar:after { background: var(--pt-surface); border-color: var(--pt-hairline); color: var(--pt-fg); box-shadow: var(--pt-shadow-sm); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar { color: var(--pt-fg); text-shadow: none; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button:hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tablist .button, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tablist .button:hover {
 	background: var(--pt-elevated); border-color: var(--pt-hairline); color: var(--pt-fg-muted); text-shadow: none; box-shadow: none; }
-:root .tabbar .button:hover, :root .tablist .button:hover { background: var(--pt-hover); color: var(--pt-fg); }
-:root .tabbar .button.cur, :root .tabbar .button.cur:hover, :root .tablist .button.cur, :root .tablist .button.cur:hover {
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button:hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tablist .button:hover { background: var(--pt-hover); color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button.cur, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button.cur:hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tablist .button.cur, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tablist .button.cur:hover {
 	background: var(--pt-surface); color: var(--pt-accent-ink); border-color: var(--pt-hairline); box-shadow: none; }
-:root .userbar .username, :root .mini-header-right { color: var(--pt-fg); text-shadow: none; }
-:root .mini-header-right, :root .mini-header-left { border-color: var(--pt-hairline); }
-:root .closebutton, :root .minimizebutton, :root .maximizebutton { color: var(--pt-fg-subtle); }
-:root .closebutton:hover { color: var(--pt-loss); }
-:root .minimizebutton:hover, :root .maximizebutton:hover, :root .mini-window-header:hover .minimizebutton { color: var(--pt-fg); }
-:root .notification-badge { background: var(--pt-accent-fill); color: var(--pt-on-accent); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .userbar .username, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mini-header-right { color: var(--pt-fg); text-shadow: none; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mini-header-right, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mini-header-left { border-color: var(--pt-hairline); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .closebutton, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .minimizebutton, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .maximizebutton { color: var(--pt-fg-subtle); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .closebutton:hover { color: var(--pt-loss); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .minimizebutton:hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .maximizebutton:hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mini-window-header:hover .minimizebutton { color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .notification-badge { background: var(--pt-accent-fill); color: var(--pt-on-accent); }
 
 /* ---------- rooms and panels ---------- */
-:root .ps-room { border-color: var(--pt-hairline); }
-:root .ps-room.ps-room-light, :root .ps-room-light, :root .ps-room.ps-room-opaque, :root .ps-room-opaque,
-:root .tournament-box, :root .tournament-status, :root .pm-log-add, :root .battle-log-add {
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .ps-room { border-color: var(--pt-hairline); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .ps-room.ps-room-light, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .ps-room-light, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .ps-room.ps-room-opaque, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .ps-room-opaque,
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-box, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-status, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .pm-log-add, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .battle-log-add {
 	background: var(--pt-surface); color: var(--pt-fg); }
-:root .chat-log, :root .readable-bg, :root .battle-log { background: var(--pt-surface); color: var(--pt-fg); }
-:root .ps-overlay { background: var(--pt-scrim); }
-:root .ps-popup, :root .base-select::picker(select), :root .teameditor-options-menu {
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .chat-log, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .readable-bg, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .battle-log { background: var(--pt-surface); color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .ps-overlay { background: var(--pt-scrim); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .ps-popup, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .base-select::picker(select), :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .teameditor-options-menu {
 	background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong); box-shadow: var(--pt-shadow-md); }
-:root .mainmessage { background: var(--pt-surface); color: var(--pt-fg); }
-:root hr:not(.showdex-module *) { border-color: var(--pt-hairline); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mainmessage { background: var(--pt-surface); color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) hr:not(.showdex-module *) { border-color: var(--pt-hairline); }
 
 /* main menu */
-:root .menugroup { background: var(--pt-surface); color: var(--pt-fg); text-shadow: none; box-shadow: var(--pt-shadow-card); outline: 1px solid var(--pt-hairline); outline-offset: -1px; }
-:root .menugroup .label, :root .menugroup label { color: var(--pt-fg); }
-:root .mainmenu-footer, :root .mainmenufooter { color: var(--pt-fg-muted); text-shadow: none; }
-:root .mainmenu-footer a, :root .mainmenufooter a, :root .mainmenu-footer button { color: var(--pt-fg-muted); text-shadow: none; }
-:root .mainmenu-footer a:hover, :root .mainmenufooter a:hover { color: var(--pt-accent-ink); }
-:root .mini-window-header { background: var(--pt-elevated); color: var(--pt-fg-muted); border-color: var(--pt-hairline); }
-:root .mini-window-header:hover { background: var(--pt-hover); }
-:root .mini-window.focused .mini-window-header, :root .mini-window.focused .mini-window-header:hover { background: var(--pt-surface); color: var(--pt-fg); }
-:root .mini-window-body, :root .mini-window .mini-window-contents { background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline); }
-:root .mini-window.focused .mini-window-header, :root .mini-window.focused .mini-window-contents, :root .mini-window.focused .mini-window-body { border-color: var(--pt-hairline-strong); }
-:root .challenge { background: var(--pt-accent-subtle); color: var(--pt-fg); border-color: var(--pt-accent-fill); }
-:root .challenge.outgoing { background: var(--pt-tier-3-soft); color: var(--pt-fg); border-color: var(--pt-tier-3); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .menugroup { background: var(--pt-surface); color: var(--pt-fg); text-shadow: none; box-shadow: var(--pt-shadow-card); outline: 1px solid var(--pt-hairline); outline-offset: -1px; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .menugroup .label, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .menugroup label { color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mainmenu-footer, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mainmenufooter { color: var(--pt-fg-muted); text-shadow: none; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mainmenu-footer a, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mainmenufooter a, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mainmenu-footer button { color: var(--pt-fg-muted); text-shadow: none; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mainmenu-footer a:hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mainmenufooter a:hover { color: var(--pt-accent-ink); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mini-window-header { background: var(--pt-elevated); color: var(--pt-fg-muted); border-color: var(--pt-hairline); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mini-window-header:hover { background: var(--pt-hover); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mini-window.focused .mini-window-header, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mini-window.focused .mini-window-header:hover { background: var(--pt-surface); color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mini-window-body, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mini-window .mini-window-contents { background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mini-window.focused .mini-window-header, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mini-window.focused .mini-window-contents, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mini-window.focused .mini-window-body { border-color: var(--pt-hairline-strong); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mini-window .mini-window-header.notifying { background: var(--pt-accent-subtle); border-color: var(--pt-accent-fill); color: var(--pt-accent-ink); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mini-window .mini-window-header.notifying:hover { background: var(--pt-tier-1-soft); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .challenge { background: var(--pt-accent-subtle); color: var(--pt-fg); border-color: var(--pt-accent-fill); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .challenge.outgoing { background: var(--pt-tier-3-soft); color: var(--pt-fg); border-color: var(--pt-tier-3); }
 
 /* ---------- controls ---------- */
-:root .button {
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .button {
 	background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong);
 	text-shadow: none; box-shadow: var(--pt-shadow-sm); }
-:root .button:hover, :root .button:active { background: var(--pt-hover); border-color: var(--pt-fg-subtle); color: var(--pt-fg); }
-:root .button:active { background: var(--pt-selected); }
-:root .button.disabled, :root .button.disabled:hover, :root .button:disabled, :root .button:disabled:hover {
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .button:hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .button:active { background: var(--pt-hover); border-color: var(--pt-fg-subtle); color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .button:active { background: var(--pt-selected); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .button.disabled, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .button.disabled:hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .button:disabled, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .button:disabled:hover {
 	background: var(--pt-elevated); border-color: var(--pt-hairline); color: var(--pt-fg-subtle); box-shadow: none; }
-:root .button.cur, :root .button.cur:hover, :root .button.cur:disabled { background: var(--pt-selected); color: var(--pt-fg); border-color: var(--pt-hairline-strong); box-shadow: none; }
-:root .button.notifying { background: var(--pt-accent-subtle); border-color: var(--pt-accent-fill); color: var(--pt-accent-ink); }
-:root .button.notifying:hover { background: var(--pt-tier-1-soft); }
-:root .button.alt-notifying { background: var(--pt-tier-3-soft); border-color: var(--pt-tier-3); }
-:root .button.subtle-notifying { color: var(--pt-accent-ink); }
-:root .button option, :root .button optgroup, :root .select option, :root .select optgroup { background: var(--pt-surface); color: var(--pt-fg); }
-:root .checkbox:hover, :root .menugroup .checkbox:hover { background: var(--pt-hover); color: var(--pt-fg); }
-:root .blocklink { color: var(--pt-fg); border-color: var(--pt-hairline); }
-:root .blocklink:hover, :root .blocklink.cur { background: var(--pt-hover); border-color: var(--pt-hairline-strong); }
-:root a:not(.showdex-module *), :root .ilink { color: var(--pt-accent-ink); }
-:root .subtle { color: var(--pt-fg-muted); }
-:root .textbox, :root .textbox-subtle[data-changed="1"], :root textarea.textbox-subtle:empty, :root input.textbox-subtle[value=""] {
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .button.cur, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .button.cur:hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .button.cur:disabled { background: var(--pt-selected); color: var(--pt-fg); border-color: var(--pt-hairline-strong); box-shadow: none; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .button.notifying { background: var(--pt-accent-subtle); border-color: var(--pt-accent-fill); color: var(--pt-accent-ink); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .button.notifying:hover { background: var(--pt-tier-1-soft); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .button.alt-notifying { background: var(--pt-tier-3-soft); border-color: var(--pt-tier-3); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .button.subtle-notifying { color: var(--pt-accent-ink); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .button option, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .button optgroup, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .select option, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .select optgroup { background: var(--pt-surface); color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .checkbox:hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .menugroup .checkbox:hover { background: var(--pt-hover); color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .blocklink { color: var(--pt-fg); border-color: var(--pt-hairline); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .blocklink:hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .blocklink.cur { background: var(--pt-hover); border-color: var(--pt-hairline-strong); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) a:not(.showdex-module *), :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .ilink { color: var(--pt-accent-ink); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .subtle { color: var(--pt-fg-muted); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .textbox, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .textbox-subtle[data-changed="1"], :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) textarea.textbox-subtle:empty, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) input.textbox-subtle[value=""] {
 	background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong); box-shadow: inset 0 1px 1px rgba(36, 26, 12, 0.06); }
-:root .textbox:hover { background: var(--pt-surface); border-color: var(--pt-fg-subtle); box-shadow: inset 0 1px 1px rgba(36, 26, 12, 0.06); }
-:root .textbox:focus, :root .textbox:focus-visible { background: var(--pt-surface); border-color: var(--pt-focus); outline: 2px solid var(--pt-focus); outline-offset: 0; box-shadow: none; }
-:root .textbox-subtle { background: transparent; border-color: transparent; box-shadow: none; }
-:root .textbox tt { color: var(--pt-blue); }
-:root .textbox[aria-invalid="true"] { border-color: var(--pt-loss); background: var(--pt-loss-bg); color: var(--pt-loss); }
-:root pre.textbox.textbox-empty[placeholder]:before { color: var(--pt-fg-subtle); }
-:root .team:focus, :root .teamlist li.keyboard-focus .team { border-color: var(--pt-focus); box-shadow: 0 0 0 2px var(--pt-focus); }
-:root .option.sel, :root .option.cur, :root .base-select option:checked { background: var(--pt-accent-subtle); color: var(--pt-fg); }
-:root .fieldset { border-color: var(--pt-hairline-strong); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .textbox:hover { background: var(--pt-surface); border-color: var(--pt-fg-subtle); box-shadow: inset 0 1px 1px rgba(36, 26, 12, 0.06); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .textbox:focus, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .textbox:focus-visible { background: var(--pt-surface); border-color: var(--pt-focus); outline: 2px solid var(--pt-focus); outline-offset: 0; box-shadow: none; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .textbox-subtle { background: transparent; border-color: transparent; box-shadow: none; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .textbox tt { color: var(--pt-blue); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .textbox[aria-invalid="true"] { border-color: var(--pt-loss); background: var(--pt-loss-bg); color: var(--pt-loss); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) pre.textbox.textbox-empty[placeholder]:before { color: var(--pt-fg-subtle); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .team:focus, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .teamlist li.keyboard-focus .team { border-color: var(--pt-focus); box-shadow: 0 0 0 2px var(--pt-focus); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .option.sel, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .option.cur, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .base-select option:checked { background: var(--pt-accent-subtle); color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .fieldset { border-color: var(--pt-hairline-strong); }
 
 /* ---------- chat ---------- */
-:root .userlist li button:hover { background: var(--pt-hover); }
-:root .userlist li button:active { background: var(--pt-selected); }
-:root .userlist li.cur, :root .userlist li.cur button, :root .userlist li.cur button:hover { background: var(--pt-selected); }
-:root .userlist li em.group, :root .usergroup { color: var(--pt-fg-muted); }
-:root .userlist strong, :root .userlist span { text-shadow: none; }
-:root .unread { background: var(--pt-accent-subtle); }
-:root .message-pm { color: var(--pt-live); }
-:root .buttonmenu legend, :root .volume em { color: var(--pt-fg-muted); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .userlist li button:hover { background: var(--pt-hover); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .userlist li button:active { background: var(--pt-selected); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .userlist li.cur, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .userlist li.cur button, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .userlist li.cur button:hover { background: var(--pt-selected); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .userlist li em.group, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .usergroup { color: var(--pt-fg-muted); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .userlist strong, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .userlist span { text-shadow: none; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .unread { background: var(--pt-accent-subtle); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .message-pm { color: var(--pt-live); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .buttonmenu legend, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .volume em { color: var(--pt-fg-muted); }
 
 /* scrollbars */
-html:root:not(.native-scrollbars) *::-webkit-scrollbar-thumb { background: var(--pt-fg-subtle); }
-html:root:not(.native-scrollbars) *::-webkit-scrollbar-track:hover { background: var(--pt-elevated); border-color: var(--pt-hairline); }
+html:root:where(:not([data-plc-look="classic"]:not(.plc-embed))):not(.native-scrollbars) *::-webkit-scrollbar-thumb { background: var(--pt-fg-subtle); }
+html:root:where(:not([data-plc-look="classic"]:not(.plc-embed))):not(.native-scrollbars) *::-webkit-scrollbar-track:hover { background: var(--pt-elevated); border-color: var(--pt-hairline); }
 
 /* ---------- battle chrome (scene art, sprites, HP bar colours untouched) ---------- */
-:root .battle-controls .whatdo { color: var(--pt-fg-muted); }
-:root .moveselect { color: var(--pt-accent-ink); }
-:root .switchselect, :root .shiftselect { color: var(--pt-blue); }
-:root .switchmenu button, :root .movebutton { color: var(--pt-fg); border-color: var(--pt-hairline-strong); text-shadow: none; box-shadow: var(--pt-shadow-sm); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .battle-controls .whatdo { color: var(--pt-fg-muted); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .moveselect { color: var(--pt-accent-ink); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .switchselect, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .shiftselect { color: var(--pt-blue); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .switchmenu button, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .movebutton { color: var(--pt-fg); border-color: var(--pt-hairline-strong); text-shadow: none; box-shadow: var(--pt-shadow-sm); }
 /* move buttons keep PS's pale type tints in both modes, so their label stays dark */
-:root .movemenu button[class*="type-"] { color: var(--pt-tier-ink); }
-:root .switchmenu button { background: var(--pt-surface); }
-:root .switchmenu button:hover { background: var(--pt-hover); border-color: var(--pt-fg-subtle); }
-:root .switchmenu button.disabled, :root .switchmenu button:disabled, :root .movebutton.disabled, :root .movebutton:disabled {
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .movemenu button[class*="type-"] { color: var(--pt-tier-ink); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .switchmenu button { background: var(--pt-surface); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .switchmenu button:hover { background: var(--pt-hover); border-color: var(--pt-fg-subtle); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .switchmenu button.disabled, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .switchmenu button:disabled, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .movebutton.disabled, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .movebutton:disabled {
 	background: var(--pt-elevated) !important; border-color: var(--pt-hairline) !important; color: var(--pt-fg-subtle) !important; }
-:root .switchmenu button .hpbar { border-color: var(--pt-hairline-strong); background: var(--pt-sunken); }
-:root .switchmenu button .hpbar span { background: var(--pt-live); }
-:root .megaevo { border-color: var(--pt-hairline-strong); color: var(--pt-fg); }
-:root .megaevo:hover { background: var(--pt-hover); border-color: var(--pt-fg-subtle); color: var(--pt-fg); }
-:root .timerbutton-on, :root .timerbutton-on:hover { color: var(--pt-loss); border-color: var(--pt-loss); }
-:root .battle-log .chat, :root .battle-log h2 { color: var(--pt-fg); }
-:root .battle-log h2 { background: var(--pt-elevated); border-color: var(--pt-hairline); }
-:root .battle-log .spacer, :root .battle-history { color: var(--pt-fg); }
-:root .battle-log .message-error { color: var(--pt-loss); }
-:root .turn { background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong); text-shadow: none; box-shadow: var(--pt-shadow-md); }
-:root .messagebar { background: var(--pt-glass); color: var(--pt-fg); border-color: var(--pt-hairline-strong); }
-:root .rightbar, :root .leftbar { background: transparent; }
-:root #tooltipwrapper .tooltip { background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong); box-shadow: var(--pt-shadow-md); }
-:root #tooltipwrapper .tooltip h2 { color: var(--pt-fg); border-color: var(--pt-hairline); }
-:root #tooltipwrapper .tooltip p small { color: var(--pt-fg-muted); }
-:root .overlay-controls-list, :root .overlay-controls .movecontrols, :root .overlay-controls .switchcontrols, :root .overlay-controls .targetcontrols, :root .overlay-controls .teamcontrols, :root .overlay-controls .whatdo { background: var(--pt-glass); color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .switchmenu button .hpbar { border-color: var(--pt-hairline-strong); background: var(--pt-sunken); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .switchmenu button .hpbar span { background: var(--pt-live); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .megaevo { border-color: var(--pt-hairline-strong); color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .megaevo:hover { background: var(--pt-hover); border-color: var(--pt-fg-subtle); color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .timerbutton-on, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .timerbutton-on:hover { color: var(--pt-loss); border-color: var(--pt-loss); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .battle-log .chat, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .battle-log h2 { color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .battle-log h2 { background: var(--pt-elevated); border-color: var(--pt-hairline); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .battle-log .spacer, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .battle-history { color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .battle-log .message-error { color: var(--pt-loss); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .turn { background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong); text-shadow: none; box-shadow: var(--pt-shadow-md); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .messagebar { background: var(--pt-glass); color: var(--pt-fg); border-color: var(--pt-hairline-strong); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .messagebar strong { color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .rightbar, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .leftbar { background: transparent; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) #tooltipwrapper .tooltip { background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong); box-shadow: var(--pt-shadow-md); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) #tooltipwrapper .tooltip h2 { color: var(--pt-fg); border-color: var(--pt-hairline); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) #tooltipwrapper .tooltip p small { color: var(--pt-fg-muted); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .overlay-controls-list, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .overlay-controls .movecontrols, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .overlay-controls .switchcontrols, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .overlay-controls .targetcontrols, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .overlay-controls .teamcontrols, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .overlay-controls .whatdo { background: var(--pt-glass); color: var(--pt-fg); }
 
 /* ---------- teambuilder ---------- */
-:root .folderlist .foldersep:before, :root .folderlistafter:before, :root .folderlistbefore:before, :root .folderhack1, :root .folderhack2,
-:root .folderpane .text, :root .folderpane h3, :root .folder .selectFolder { background: var(--pt-sunken); color: var(--pt-fg); }
-:root .folder .selectFolder:hover { background: var(--pt-selected); }
-:root .folder .selectFolder.active, :root .folder .selectFolder:active { background: var(--pt-fg); color: var(--pt-surface); }
-:root .folder.cur .selectFolder, :root .folder.cur .selectFolder:hover, :root .folder.cur .selectFolder:active { background: transparent; color: var(--pt-accent-ink); }
-:root .folderpane i { color: var(--pt-fg-muted); }
-:root .setdetails, :root .setstats { background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong); box-shadow: none; }
-:root .setdetails:hover, :root .setstats:hover { background: var(--pt-hover); border-color: var(--pt-fg-subtle); box-shadow: none; }
-:root .setdetails:active, :root .setstats:active { background: var(--pt-selected); border-color: var(--pt-focus); box-shadow: none; }
-:root .setdetails .detailcell + .detailcell { border-color: var(--pt-hairline); }
-:root .statrow .statrow-head em { color: var(--pt-fg-muted); }
-:root .searchresults, :root .team-focus-editor { background: var(--pt-elevated); border-color: var(--pt-hairline-strong); box-shadow: var(--pt-shadow-md); }
-:root .utilichart h3, :root .dexentry h3, :root .resultheader h3 { background: var(--pt-sunken); color: var(--pt-fg); border-color: var(--pt-hairline-strong); text-shadow: none; box-shadow: none; }
-:root .teambuilder-results .result a.hover, :root .teambuilder-results .result a:hover { background: var(--pt-hover); border-color: var(--pt-hairline-strong); color: var(--pt-fg); }
-:root .teambuilder-results .result a.cur { background: var(--pt-accent-subtle); border-color: var(--pt-accent-fill); }
-:root .utilichart .col, :root .utilichart .namecol, :root .utilichart .pokemonnamecol { color: var(--pt-fg); }
-:root .set-form .set-field.incomplete { color: var(--pt-loss); border-color: var(--pt-loss); }
-:root .teaminnertextbox { border-color: var(--pt-focus); box-shadow: 0 0 0 2px var(--pt-focus); }
-:root .sample-sets { border-color: var(--pt-hairline-strong); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .folderlist .foldersep:before, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .folderlistafter:before, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .folderlistbefore:before, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .folderhack1, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .folderhack2,
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .folderpane .text, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .folderpane h3, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .folder .selectFolder { background: var(--pt-sunken); color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .folder .selectFolder:hover { background: var(--pt-selected); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .folder .selectFolder.active, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .folder .selectFolder:active { background: var(--pt-fg); color: var(--pt-surface); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .folder.cur .selectFolder, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .folder.cur .selectFolder:hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .folder.cur .selectFolder:active { background: transparent; color: var(--pt-accent-ink); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .folderpane i { color: var(--pt-fg-muted); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .setdetails, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .setstats { background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong); box-shadow: none; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .setdetails:hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .setstats:hover { background: var(--pt-hover); border-color: var(--pt-fg-subtle); box-shadow: none; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .setdetails:active, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .setstats:active { background: var(--pt-selected); border-color: var(--pt-focus); box-shadow: none; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .setdetails .detailcell + .detailcell { border-color: var(--pt-hairline); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .statrow .statrow-head em { color: var(--pt-fg-muted); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .searchresults, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .team-focus-editor { background: var(--pt-elevated); border-color: var(--pt-hairline-strong); box-shadow: var(--pt-shadow-md); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .utilichart h3, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexentry h3, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .resultheader h3 { background: var(--pt-sunken); color: var(--pt-fg); border-color: var(--pt-hairline-strong); text-shadow: none; box-shadow: none; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .teambuilder-results .result a.hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .teambuilder-results .result a:hover { background: var(--pt-hover); border-color: var(--pt-hairline-strong); color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .teambuilder-results .result a.cur { background: var(--pt-accent-subtle); border-color: var(--pt-accent-fill); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .utilichart .col, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .utilichart .namecol, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .utilichart .pokemonnamecol { color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .set-form .set-field.incomplete { color: var(--pt-loss); border-color: var(--pt-loss); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .teaminnertextbox { border-color: var(--pt-focus); box-shadow: 0 0 0 2px var(--pt-focus); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .sample-sets { border-color: var(--pt-hairline-strong); }
 
 /* format and team pickers */
-:root .select, :root .team { font-family: var(--pt-font-body); background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong); box-shadow: var(--pt-shadow-sm); }
-:root .select:hover, :root .select:hover .team, :root a.team:hover, :root button.team:hover, :root .teamlist li.keyboard-focus .team { background: var(--pt-hover); border-color: var(--pt-fg-subtle); color: var(--pt-fg); }
-:root .select:active, :root .select:active .team, :root a.team:active, :root button.team:active { background: var(--pt-selected); box-shadow: none; }
-:root .select:before { font-family: 'PT Icons', FontAwesome; color: var(--pt-fg-subtle); }
-:root .select:disabled, :root .select:disabled:hover { background: var(--pt-elevated); border-color: var(--pt-hairline); color: var(--pt-fg-subtle); box-shadow: none; }
-:root .select.preselected, :root .select:disabled.preselected { color: var(--pt-fg); }
-:root .team strong { color: var(--pt-fg); text-shadow: none; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .select, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .team { font-family: var(--pt-font-body); background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong); box-shadow: var(--pt-shadow-sm); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .select:hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .select:hover .team, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) a.team:hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) button.team:hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .teamlist li.keyboard-focus .team { background: var(--pt-hover); border-color: var(--pt-fg-subtle); color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .select:active, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .select:active .team, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) a.team:active, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) button.team:active { background: var(--pt-selected); box-shadow: none; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .select:before { font-family: 'PT Icons', FontAwesome; color: var(--pt-fg-subtle); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .select:disabled, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .select:disabled:hover { background: var(--pt-elevated); border-color: var(--pt-hairline); color: var(--pt-fg-subtle); box-shadow: none; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .select.preselected, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .select:disabled.preselected { color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .team strong { color: var(--pt-fg); text-shadow: none; }
 
 /* ======== variant B: Character Select ======== */
 :root { --pt-font-body: 'PT Geist', Verdana, Helvetica, Arial, sans-serif; --pt-font-heading: 'PT Geist', Verdana, Helvetica, Arial, sans-serif; }
-:root .mainmenu.button, :root .mini-window-header { font-weight: 600; }
-:root .header { background: var(--pt-glass); backdrop-filter: blur(18px) saturate(1.25); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5); }
-:root .maintabbarbottom { background: var(--pt-surface); box-shadow: var(--pt-shadow-md); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mainmenu.button, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mini-window-header { font-weight: 600; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .header { background: var(--pt-glass); backdrop-filter: blur(18px) saturate(1.25); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .maintabbarbottom { background: var(--pt-surface); box-shadow: var(--pt-shadow-md); }
 
 /* plates */
-:root .tabbar .button, :root .tabbar .button:hover, :root .tabbar .button.cur, :root .tabbar .button.cur:hover,
-:root body .button.mainmenu, :root body .button.mainmenu:hover, :root body .button.mainmenu.disabled,
-:root .switchmenu button, :root .switchmenu button:hover {
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button:hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button.cur, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button.cur:hover,
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body .button.mainmenu, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body .button.mainmenu:hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body .button.mainmenu.disabled,
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .switchmenu button, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .switchmenu button:hover {
 	background: transparent !important; border-color: transparent !important; box-shadow: none !important; isolation: isolate; text-shadow: none; }
-:root .tabbar .button::before, :root body .button.mainmenu::before, :root .switchmenu button::before {
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button::before, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body .button.mainmenu::before, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .switchmenu button::before {
 	content: ''; position: absolute; inset: -1px; z-index: -1; transform: skewX(var(--pt-skew)); border-radius: 4px;
 	background: var(--pt-surface); border: 1px solid var(--pt-hairline-strong); box-shadow: var(--pt-shadow-sm); pointer-events: none; }
-:root body .button.mainmenu, :root .switchmenu button { position: relative; }
-:root .tabbar .button { color: var(--pt-fg-muted); }
-:root .tabbar .button::before { background: var(--pt-elevated); border-color: var(--pt-hairline); box-shadow: none; border-radius: 3px 3px 0 0; }
-:root .tabbar .button:hover::before { background: var(--pt-hover); }
-:root .tabbar .button.cur { color: var(--pt-tier-ink); }
-:root .tabbar .button.cur::before { background: var(--pt-tier-1); border-color: var(--pt-tier-1); }
-:root body .button.mainmenu { color: var(--pt-fg); }
-:root body .button.mainmenu:hover::before { background: var(--pt-hover); border-color: var(--pt-fg-subtle); }
-:root body .button.mainmenu1.big { color: var(--pt-on-accent); }
-:root body .button.mainmenu1.big::before { background: var(--pt-accent-fill); border-color: var(--pt-accent-ink); box-shadow: var(--pt-shadow-md); }
-:root body .button.mainmenu1.big:hover::before { filter: brightness(1.06); }
-:root body .button.mainmenu.disabled { color: var(--pt-fg-subtle); }
-:root body .button.mainmenu.disabled::before { background: var(--pt-elevated); border-color: var(--pt-hairline); box-shadow: none; filter: none; }
-:root .switchmenu button:hover::before { background: var(--pt-hover); border-color: var(--pt-fg-subtle); }
-:root .switchmenu button.disabled::before, :root .switchmenu button:disabled::before { background: var(--pt-elevated); border-color: var(--pt-hairline); box-shadow: none; }
-:root .switchmenu button.disabled, :root .switchmenu button:disabled { background: transparent !important; border-color: transparent !important; }
-:root .turn { background: var(--pt-tier-1); color: var(--pt-tier-ink); border-color: var(--pt-tier-1); }
-:root .menugroup { border-radius: 12px; }
-:root body.dark .switchmenu button::before, :root body.dark .button.mainmenu:not(.big)::before { background: var(--pt-sunken); border-color: var(--pt-hairline-strong); }
-:root body.dark .tabbar .button:not(.cur)::before { background: var(--pt-sunken); border-color: var(--pt-hairline-strong); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body .button.mainmenu, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .switchmenu button { position: relative; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button { color: var(--pt-fg-muted); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button::before { background: var(--pt-elevated); border-color: var(--pt-hairline); box-shadow: none; border-radius: 3px 3px 0 0; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button:hover::before { background: var(--pt-hover); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button.cur, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button.cur:hover { color: var(--pt-tier-ink); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button.cur::before { background: var(--pt-tier-1); border-color: var(--pt-tier-1); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body .button.mainmenu { color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body .button.mainmenu:hover::before { background: var(--pt-hover); border-color: var(--pt-fg-subtle); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body .button.mainmenu1.big { color: var(--pt-on-accent); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body .button.mainmenu1.big::before { background: var(--pt-accent-fill); border-color: var(--pt-accent-ink); box-shadow: var(--pt-shadow-md); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body .button.mainmenu1.big:hover::before { filter: brightness(1.06); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body .button.mainmenu.disabled { color: var(--pt-fg-subtle); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body .button.mainmenu.disabled::before { background: var(--pt-elevated); border-color: var(--pt-hairline); box-shadow: none; filter: none; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .switchmenu button:hover::before { background: var(--pt-hover); border-color: var(--pt-fg-subtle); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .switchmenu button.disabled::before, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .switchmenu button:disabled::before { background: var(--pt-elevated); border-color: var(--pt-hairline); box-shadow: none; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .switchmenu button.disabled, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .switchmenu button:disabled { background: transparent !important; border-color: transparent !important; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .turn { background: var(--pt-tier-1); color: var(--pt-tier-ink); border-color: var(--pt-tier-1); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .menugroup { border-radius: 12px; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body.dark .switchmenu button::before, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body.dark .button.mainmenu:not(.big)::before { background: var(--pt-sunken); border-color: var(--pt-hairline-strong); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body.dark .tabbar .button:not(.cur)::before { background: var(--pt-sunken); border-color: var(--pt-hairline-strong); }
+
+/* tabs and headers that ask for attention keep showing it on their plates */
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button.notifying:not(.cur)::before, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body.dark .tabbar .button.notifying:not(.cur)::before { background: var(--pt-accent-subtle); border-color: var(--pt-accent-fill); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button.notifying:not(.cur):hover::before { background: var(--pt-tier-1-soft); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button.alt-notifying:not(.cur)::before, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body.dark .tabbar .button.alt-notifying:not(.cur)::before { background: var(--pt-tier-3-soft); border-color: var(--pt-tier-3); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button.notifying:not(.cur), :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button.subtle-notifying:not(.cur), :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mini-header-left.notifying { color: var(--pt-accent-ink); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .highlighted { background: color-mix(in oklab, var(--pt-tier-1) 35%, transparent); }
 
 /* ======== popups, tournaments ======== */
-:root .ps-popup:focus, :root .ps-popup:focus-visible { outline-color: var(--pt-focus); }
-:root .tournament-wrapper, :root .tournament-box, :root .tournament-status { border-color: var(--pt-hairline-strong); }
-:root .tournament-box { box-shadow: var(--pt-shadow-md); }
-:root .tournament-status { background: var(--pt-elevated); color: var(--pt-fg-muted); }
-:root .tournament-title { color: var(--pt-fg); }
-:root .tournament-title:hover { background: var(--pt-hover); }
-:root .tournament-tools { border-color: var(--pt-hairline-strong); }
-:root .tournament-bracket-table, :root .tournament-bracket-table td, :root .tournament-bracket-table th { border-color: var(--pt-hairline-strong); }
-:root .tournament-bracket-table-cell-result-win { background-color: var(--pt-win-bg); color: var(--pt-fg); }
-:root .tournament-bracket-table-cell-result-draw { background-color: var(--pt-tier-1-soft); color: var(--pt-fg); }
-:root .tournament-bracket-table-cell-result-loss { background-color: var(--pt-loss-bg); color: var(--pt-fg); }
-:root .tournament-bracket-tree-link { stroke: var(--pt-hairline-strong); }
-:root .tournament-bracket-tree-link-active { stroke: var(--pt-accent-fill); }
-:root .tournament-bracket-tree-abbreviated { fill: var(--pt-fg-subtle); }
-:root .tournament-bracket-tree-node rect { fill: var(--pt-sunken); stroke: var(--pt-hairline-strong); }
-:root .tournament-bracket-tree-node a rect { fill: var(--pt-tier-3-soft); stroke: var(--pt-tier-3); }
-:root .tournament-bracket-tree-node a:hover rect { fill: var(--pt-hover); stroke: var(--pt-fg-subtle); }
-:root .tournament-bracket-tree-node-match-available rect, :root .tournament-bracket-tree-node-match-challenging rect { fill: var(--pt-tier-1-soft); stroke: var(--pt-tier-1); }
-:root .tournament-bracket-tree-node rect.tournament-bracket-tree-win { fill: var(--pt-win-bg); stroke: var(--pt-live); }
-:root .tournament-bracket-tree-node rect.tournament-bracket-tree-loss, :root .tournament-bracket-tree-node rect.tournament-bracket-tree-draw { fill: var(--pt-elevated); stroke: var(--pt-hairline-strong); }
-:root .tournament-bracket-tree-node text { fill: var(--pt-fg); }
-:root .tournament-bracket-tree-node a, :root .tournament-bracket-tree-node a text, :root .tournament-bracket-tree-node a:hover text { color: var(--pt-blue); fill: var(--pt-blue); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .ps-popup:focus, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .ps-popup:focus-visible { outline-color: var(--pt-focus); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-wrapper, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-box, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-status { border-color: var(--pt-hairline-strong); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-box { box-shadow: var(--pt-shadow-md); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-status { background: var(--pt-elevated); color: var(--pt-fg-muted); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-title { color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-title:hover { background: var(--pt-hover); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-tools { border-color: var(--pt-hairline-strong); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-bracket-table, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-bracket-table td, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-bracket-table th { border-color: var(--pt-hairline-strong); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-bracket-table-cell-result-win { background-color: var(--pt-win-bg); color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-bracket-table-cell-result-draw { background-color: var(--pt-tier-1-soft); color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-bracket-table-cell-result-loss { background-color: var(--pt-loss-bg); color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-bracket-tree-link { stroke: var(--pt-hairline-strong); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-bracket-tree-link-active { stroke: var(--pt-accent-fill); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-bracket-tree-abbreviated { fill: var(--pt-fg-subtle); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-bracket-tree-node rect { fill: var(--pt-sunken); stroke: var(--pt-hairline-strong); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-bracket-tree-node a rect { fill: var(--pt-tier-3-soft); stroke: var(--pt-tier-3); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-bracket-tree-node a:hover rect { fill: var(--pt-hover); stroke: var(--pt-fg-subtle); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-bracket-tree-node-match-available rect, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-bracket-tree-node-match-challenging rect { fill: var(--pt-tier-1-soft); stroke: var(--pt-tier-1); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-bracket-tree-node rect.tournament-bracket-tree-win { fill: var(--pt-win-bg); stroke: var(--pt-live); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-bracket-tree-node rect.tournament-bracket-tree-loss, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-bracket-tree-node rect.tournament-bracket-tree-draw { fill: var(--pt-elevated); stroke: var(--pt-hairline-strong); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-bracket-tree-node text { fill: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-bracket-tree-node a, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-bracket-tree-node a text, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tournament-bracket-tree-node a:hover text { color: var(--pt-blue); fill: var(--pt-blue); }
 
 /* ======== replay viewer page (replay.html) ======== */
-:root .plc-replay-header a.plc-replay-home { color: var(--pt-fg); }
-:root .plc-replay-title { font-family: var(--pt-font-heading); }
-:root .plc-replay-format, :root .plc-replay-footer { color: var(--pt-fg-muted); }
-:root .plc-replay-status { background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong); }
-:root .replay-controls button, :root .replay-controls-2 button { font-family: var(--pt-font-body); }
-:root .replay-controls button { background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong); border-style: solid; border-radius: 4px; box-shadow: var(--pt-shadow-sm); }
-:root .replay-controls button:hover { background: var(--pt-hover); border-color: var(--pt-fg-subtle); }
-:root .replay-controls button:disabled { background: var(--pt-elevated); color: var(--pt-fg-subtle); border-color: var(--pt-hairline); box-shadow: none; }
-:root .chooser { background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong); }
-:root .chooser em { background: var(--pt-elevated); color: var(--pt-fg-muted); border-color: var(--pt-hairline); }
-:root .chooser button { color: var(--pt-fg); }
-:root .chooser button:hover { background: var(--pt-hover); border-color: var(--pt-fg-subtle); color: var(--pt-fg); }
-:root .chooser button.sel, :root .chooser button.sel:hover { background: var(--pt-tier-1); border-color: var(--pt-tier-1); color: var(--pt-tier-ink); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .plc-replay-header a.plc-replay-home { color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .plc-replay-title { font-family: var(--pt-font-heading); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .plc-replay-format, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .plc-replay-footer { color: var(--pt-fg-muted); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .plc-replay-status { background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .replay-controls button, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .replay-controls-2 button { font-family: var(--pt-font-body); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .replay-controls button { background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong); border-style: solid; border-radius: 4px; box-shadow: var(--pt-shadow-sm); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .replay-controls button:hover { background: var(--pt-hover); border-color: var(--pt-fg-subtle); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .replay-controls button:disabled { background: var(--pt-elevated); color: var(--pt-fg-subtle); border-color: var(--pt-hairline); box-shadow: none; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .chooser { background: var(--pt-surface); color: var(--pt-fg); border-color: var(--pt-hairline-strong); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .chooser em { background: var(--pt-elevated); color: var(--pt-fg-muted); border-color: var(--pt-hairline); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .chooser button { color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .chooser button:hover { background: var(--pt-hover); border-color: var(--pt-fg-subtle); color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .chooser button.sel, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .chooser button.sel:hover { background: var(--pt-tier-1); border-color: var(--pt-tier-1); color: var(--pt-tier-ink); }
+
+/* ======== every screen: search lists, pickers, chat formatting, tables, battle log ======== */
+/* stock sets Verdana on these directly */
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .battle-log, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .battle-log-add, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .chooser button, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .userlist li, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .userlist li button,
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .switchmenu button, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .movebutton, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .option, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .base-select option,
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .filter, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .searchboxwrapper .filter, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .sortcol, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .utilichart .sortcol { font-family: var(--pt-font-body); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist h3, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexentry h3, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .resultheader h3 { font-family: var(--pt-font-heading); }
+
+/* format, background and storage pickers */
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .option, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .base-select option { color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .option.sel, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .option.cur, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .base-select option:checked { border-color: var(--pt-accent-fill); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .option:hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .option.sel:hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .option.cur:hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .base-select option:hover { background-color: var(--pt-hover); border-color: var(--pt-fg-subtle); color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .options-column summary { color: var(--pt-accent-ink); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .details summary:hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .readmore summary:hover { background: var(--pt-hover); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .details summary:hover:has(a:hover), :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .readmore summary:hover:has(a:hover) { background: transparent; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .fa.expandbutton, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) details.readmore summary:before { color: var(--pt-fg-subtle); }
+
+/* teambuilder search lists (Pokémon, moves, items, abilities) */
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist h3, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexentry h3, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .resultheader h3 { background: var(--pt-sunken); color: var(--pt-fg); border-color: var(--pt-hairline-strong); text-shadow: none; box-shadow: none; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist li > a.cur, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .utilichart li > a.cur { border-color: var(--pt-hairline-strong); background: var(--pt-elevated); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .filter, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .searchboxwrapper .filter { background: var(--pt-sunken); border-color: var(--pt-fg-subtle); color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .filter:hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .searchboxwrapper .filter:hover { color: var(--pt-fg-muted); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .filter i, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .searchboxwrapper .filter i { color: var(--pt-fg-subtle); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .filter:hover i, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .searchboxwrapper .filter:hover i { color: var(--pt-loss); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .col { color: var(--pt-fg-muted); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .namecol, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .pokemonnamecol, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .movenamecol, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .cur .col, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist a:hover .col { color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .numcol, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .stattitlecol, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .labelcol em, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .widelabelcol em, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .pplabelcol em, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .statcol em, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .bstcol em { color: var(--pt-fg-subtle); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .sortrow { background: var(--pt-sunken); border-color: var(--pt-hairline-strong); color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .sortcol { color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .sortcol.cur { background: var(--pt-selected); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .sortcol:hover { background: var(--pt-hover); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .sortcol.numsortcol.cur, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .sortcol.numsortcol.cur:hover { background: var(--pt-sunken); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .result a:hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .result a[aria-selected] { border-color: var(--pt-hairline-strong); background: var(--pt-hover); color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .result a.cur { border-color: var(--pt-accent-fill); background: var(--pt-accent-subtle); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .result a.cur:hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .dexlist .result a.cur[aria-selected] { border-color: var(--pt-accent-fill); background: var(--pt-hover); color: var(--pt-fg); }
+
+/* chat, infoboxes, server pages */
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .chat.mine { background: var(--pt-selected); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .battle-log .inline-controls { border-color: var(--pt-hairline); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .chat-log-add, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .battle-log .chat-log-add { border-color: var(--pt-hairline); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .infobox { border-color: var(--pt-hairline-strong); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .message-error, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .message-throttle-notice { color: var(--pt-loss); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .groupsymbol, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .gray { color: var(--pt-fg-subtle); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .greentext { color: var(--pt-live); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .spoiler, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .spoiler a, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .spoiler code { color: var(--pt-hairline-strong); background: var(--pt-hairline-strong); border-color: var(--pt-hairline-strong); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .spoiler:hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .spoiler:active, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .spoiler-shown { color: var(--pt-fg); background: var(--pt-sunken); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .spoiler:hover a, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .spoiler:active a, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .spoiler-shown a { color: var(--pt-accent-ink); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) code, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .code, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) kbd, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .spoiler:hover code, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .spoiler:active code, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .spoiler-shown code { border-color: var(--pt-hairline-strong); background: var(--pt-sunken); color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) kbd { border-color: var(--pt-hairline-strong) var(--pt-hairline-strong) var(--pt-fg-subtle); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .blocklink { background: var(--pt-surface); text-shadow: none; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .ladder table, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .ladder td, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .ladder th, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .table, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .table td, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .table th { border-color: var(--pt-hairline-strong); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .ladder th, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .table th { background: var(--pt-sunken); color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) #tooltipwrapper .tooltip p.tooltip-section { border-color: var(--pt-hairline); }
+
+/* the options popup's "new client" banner keeps its hazard stripes, in PokéTools colours */
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .construction { background-color: var(--pt-tier-1-soft); background-image: linear-gradient(var(--pt-tier-1-soft), var(--pt-tier-1-soft)), repeating-linear-gradient(-45deg, var(--pt-tier-1), var(--pt-tier-1) 10px, var(--pt-fg) 10px, var(--pt-fg) 20px); color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) li::marker { color: var(--pt-fg-subtle); }
+/* unclassed buttons in server-sent HTML (chat, infoboxes, pages): colours only, the UA border width and padding stay */
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .ps-room button:not([class]), :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .ps-popup button:not([class]) { background-color: var(--pt-surface); border-color: var(--pt-hairline-strong); border-style: solid; border-radius: 4px; color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .ps-room button:not([class]):hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .ps-popup button:not([class]):hover { background-color: var(--pt-hover); border-color: var(--pt-fg-subtle); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .folder.cur .selectFolder, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .folder.cur .selectFolder:hover, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .folder.cur .selectFolder:active { border-color: var(--pt-hairline-strong); }
+
+/* disabled pickers and fields, visited and own-name links, tab list icons */
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .select:disabled .team, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .select:disabled:hover .team, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .select:disabled:active .team { border-color: var(--pt-hairline); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .textbox.disabled, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .textbox:disabled { border-color: var(--pt-hairline); background: var(--pt-elevated); color: var(--pt-fg-subtle); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) a:where(:visited):not(.showdex-module *), :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .ilink.yours { color: var(--pt-accent-ink); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .mini-header i.text, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tablist i.text { border-color: var(--pt-fg-subtle); }
+
+/* teambuilder set cards: the type tint stays as a hint, mixed into the PokéTools surface */
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .set-form table, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .set-form :where(.set-nickname) { background-color: var(--pt-sunken); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tint-Normal.tint-Normal { background-color: color-mix(in oklab, #d3d7d8 45%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tint-Fire.tint-Fire { background-color: color-mix(in oklab, #ecc4c8 45%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tint-Fighting.tint-Fighting { background-color: color-mix(in oklab, #f0cfad 45%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tint-Water.tint-Water { background-color: color-mix(in oklab, #c1d4f2 45%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tint-Flying.tint-Flying { background-color: color-mix(in oklab, #c9dcf1 45%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tint-Grass.tint-Grass { background-color: color-mix(in oklab, #c4dcbd 45%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tint-Poison.tint-Poison { background-color: color-mix(in oklab, #d3c1e6 45%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tint-Electric.tint-Electric { background-color: color-mix(in oklab, #ece1ac 45%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tint-Ground.tint-Ground { background-color: color-mix(in oklab, #dbc7b7 45%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tint-Psychic.tint-Psychic { background-color: color-mix(in oklab, #edc4d6 45%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tint-Rock.tint-Rock { background-color: color-mix(in oklab, #d8d4bd 45%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tint-Ice.tint-Ice { background-color: color-mix(in oklab, #c2e4ed 45%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tint-Bug.tint-Bug { background-color: color-mix(in oklab, #d2d9b1 45%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tint-Dragon.tint-Dragon { background-color: color-mix(in oklab, #c5caee 45%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tint-Ghost.tint-Ghost { background-color: color-mix(in oklab, #cec2d8 45%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tint-Dark.tint-Dark { background-color: color-mix(in oklab, #cac3c9 45%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tint-Steel.tint-Steel { background-color: color-mix(in oklab, #c5dbe3 45%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tint-Fairy.tint-Fairy { background-color: color-mix(in oklab, #ebc7eb 45%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tint-Stellar.tint-Stellar { background-color: color-mix(in oklab, #d7d0e8 45%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body.dark .tint-Normal.tint-Normal { background-color: color-mix(in oklab, #575d5c 55%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body.dark .tint-Fire.tint-Fire { background-color: color-mix(in oklab, #66383d 55%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body.dark .tint-Fighting.tint-Fighting { background-color: color-mix(in oklab, #674a2f 55%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body.dark .tint-Water.tint-Water { background-color: color-mix(in oklab, #344f75 55%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body.dark .tint-Flying.tint-Flying { background-color: color-mix(in oklab, #4d6070 55%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body.dark .tint-Grass.tint-Grass { background-color: color-mix(in oklab, #365536 55%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body.dark .tint-Poison.tint-Poison { background-color: color-mix(in oklab, #513d68 55%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body.dark .tint-Electric.tint-Electric { background-color: color-mix(in oklab, #615838 55%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body.dark .tint-Ground.tint-Ground { background-color: color-mix(in oklab, #5d4535 55%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body.dark .tint-Psychic.tint-Psychic { background-color: color-mix(in oklab, #653b50 55%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body.dark .tint-Rock.tint-Rock { background-color: color-mix(in oklab, #5b5747 55%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body.dark .tint-Ice.tint-Ice { background-color: color-mix(in oklab, #3f6470 55%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body.dark .tint-Bug.tint-Bug { background-color: color-mix(in oklab, #555a34 55%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body.dark .tint-Dragon.tint-Dragon { background-color: color-mix(in oklab, #3f4771 55%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body.dark .tint-Ghost.tint-Ghost { background-color: color-mix(in oklab, #4c3a59 55%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body.dark .tint-Dark.tint-Dark { background-color: color-mix(in oklab, #4a4148 55%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body.dark .tint-Steel.tint-Steel { background-color: color-mix(in oklab, #3f5d66 55%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body.dark .tint-Fairy.tint-Fairy { background-color: color-mix(in oklab, #643f64 55%, var(--pt-surface)); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body.dark .tint-Stellar.tint-Stellar { background-color: color-mix(in oklab, #514b62 55%, var(--pt-surface)); }
 
 /* ======== native UI (checkboxes, pickers, viewport) follows the theme ======== */
-:root:has(body.dark) { color-scheme: dark; }
-:root body { accent-color: var(--pt-accent-fill); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))):has(body.dark) { color-scheme: dark; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body { accent-color: var(--pt-accent-fill); }
 /* Standard scrollbar colours only where the client draws no ::-webkit-scrollbar (Firefox; phone widths), since
    scrollbar-color switches those pseudo-elements off and their width with them. Thumb keeps >= 3:1 against the panels. */
 @supports not selector(::-webkit-scrollbar) {
-	:root body, :root body * { scrollbar-color: var(--pt-fg-subtle) transparent; }
+	:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body * { scrollbar-color: var(--pt-fg-subtle) transparent; }
 }
 @media (max-width: 499px) {
-	:root body, :root body * { scrollbar-color: var(--pt-fg-subtle) transparent; }
+	:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body * { scrollbar-color: var(--pt-fg-subtle) transparent; }
 }
 
 /* ======== forced colours (Windows High Contrast): plates off, system borders on ======== */
 @media (forced-colors: active) {
-	:root .tabbar .button::before, :root body .button.mainmenu::before, :root .switchmenu button::before { content: none; }
-	:root .tabbar .button, :root .tabbar .button.cur, :root body .button.mainmenu, :root .switchmenu button { border-color: ButtonBorder !important; }
+	:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button::before, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body .button.mainmenu::before, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .switchmenu button::before { content: none; }
+	:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .tabbar .button.cur, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body .button.mainmenu, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .switchmenu button { border-color: ButtonBorder !important; }
 }

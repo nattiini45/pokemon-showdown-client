@@ -645,6 +645,19 @@ class OptionsPanel extends PSRoomPanel {
 		PS.prefs.set('theme', theme);
 		this.forceUpdate();
 	};
+	/** PLC-PATCH: PokéTools look switch. config/head-custom.html reads the same pref before first paint. */
+	setLook = (e: Event) => {
+		const classic = (e.currentTarget as HTMLSelectElement).value === 'classic';
+		if (classic) {
+			PS.prefs.storage.plclook = 'classic';
+			document.documentElement.setAttribute('data-plc-look', 'classic');
+		} else {
+			delete PS.prefs.storage.plclook;
+			document.documentElement.removeAttribute('data-plc-look');
+		}
+		PS.prefs.save();
+		this.forceUpdate();
+	};
 	setLayout = (e: Event) => {
 		const layout = (e.currentTarget as HTMLSelectElement).value;
 		switch (layout) {
@@ -789,6 +802,15 @@ class OptionsPanel extends PSRoomPanel {
 					<option value="light">{TL`Light`}</option>
 					<option value="dark">{TL`Dark`}</option>
 					<option value="system">{TL`Match system theme`}</option>
+				</select></label>
+			</p>
+			<p>
+				<label class="optlabel">{TL.label(TL`Look`)}<select
+					name="plclook" class="select" onChange={this.setLook}
+					value={PS.prefs.storage.plclook === 'classic' ? 'classic' : 'poketools'}
+				>
+					<option value="poketools">PokéTools</option>
+					<option value="classic">{TL`Classic Showdown`}</option>
 				</select></label>
 			</p>
 			<p>
