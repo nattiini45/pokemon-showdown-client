@@ -410,6 +410,28 @@ html:root:where(:not([data-plc-look="classic"]:not(.plc-embed))):not(.native-scr
 :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body.dark .tint-Fairy.tint-Fairy { background-color: color-mix(in oklab, #643f64 55%, var(--pt-surface)); }
 :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body.dark .tint-Stellar.tint-Stellar { background-color: color-mix(in oklab, #514b62 55%, var(--pt-surface)); }
 
+/* ======== backgrounds (src/plc-backgrounds.ts): the art covers the whole screen, the rooms sit on see-through plates ======== */
+/* The layers: a canvas (halftone, signature pattern) or Showdown's own art, fixed under everything. */
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) #plc-bg-canvas, :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) #plc-bg-native { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) #plc-bg-native { background-color: var(--pt-page); background-size: cover; background-position: left center; background-repeat: no-repeat; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) #plc-bg-credit { position: fixed; right: 6px; bottom: 4px; z-index: 1; padding: 1px 6px; border-radius: 4px; background: color-mix(in srgb, var(--pt-surface) 72%, transparent); color: var(--pt-fg-muted); font-size: 8pt; text-decoration: none; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) #plc-bg-credit:hover { color: var(--pt-fg); text-decoration: underline; }
+/* Plates: the surface colour at 55% with a light blur, as on the PokéTools profile. One plate per room; what sits on it goes clear. */
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed)))[data-plc-bg] .ps-room.ps-room-light, :root:where(:not([data-plc-look="classic"]:not(.plc-embed)))[data-plc-bg] .ps-room-light, :root:where(:not([data-plc-look="classic"]:not(.plc-embed)))[data-plc-bg] .ps-room.ps-room-opaque, :root:where(:not([data-plc-look="classic"]:not(.plc-embed)))[data-plc-bg] .ps-room-opaque, :root:where(:not([data-plc-look="classic"]:not(.plc-embed)))[data-plc-bg] .menugroup,
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed)))[data-plc-bg] .mini-window-body, :root:where(:not([data-plc-look="classic"]:not(.plc-embed)))[data-plc-bg] .mini-window .mini-window-contents, :root:where(:not([data-plc-look="classic"]:not(.plc-embed)))[data-plc-bg] .ps-room > .showdex-module[data-showdex-module] {
+	background: color-mix(in srgb, var(--pt-surface) 55%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed)))[data-plc-bg] .ps-room .chat-log, :root:where(:not([data-plc-look="classic"]:not(.plc-embed)))[data-plc-bg] .ps-room .readable-bg, :root:where(:not([data-plc-look="classic"]:not(.plc-embed)))[data-plc-bg] .ps-room .battle-log, :root:where(:not([data-plc-look="classic"]:not(.plc-embed)))[data-plc-bg] .ps-room .battle-log-add, :root:where(:not([data-plc-look="classic"]:not(.plc-embed)))[data-plc-bg] .ps-room .pm-log-add { background: transparent; }
+/* The top bar and the tab strip stay a little more solid: they carry small text over the busiest part of the art. */
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed)))[data-plc-bg] .header, :root:where(:not([data-plc-look="classic"]:not(.plc-embed)))[data-plc-bg] .header-vertical, :root:where(:not([data-plc-look="classic"]:not(.plc-embed)))[data-plc-bg] .mini-header, :root:where(:not([data-plc-look="classic"]:not(.plc-embed)))[data-plc-bg] .maintabbarbottom, :root:where(:not([data-plc-look="classic"]:not(.plc-embed)))[data-plc-bg] .tabbar:after {
+	background: color-mix(in srgb, var(--pt-surface) 72%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+/* The main menu footer links sit straight on the art: give them the same small plate as the credit. */
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed)))[data-plc-bg] .mainmenu-footer small { border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; background: color-mix(in srgb, var(--pt-surface) 72%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+/* The chooser (panel-plc-background.tsx) */
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .plc-bg-chooser .plc-bg-note { color: var(--pt-fg-muted); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .plc-bg-chooser .plc-bg-chip { display: inline-block; margin: 0 6px 4px 0; padding: 2px 8px; border: 1px solid var(--pt-hairline-strong); border-radius: 999px; background: var(--pt-elevated); color: var(--pt-fg); }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .plc-bg-chooser .plc-bg-chip .button { padding: 0 4px; min-height: 0; }
+:root:where(:not([data-plc-look="classic"]:not(.plc-embed))) .plc-bg-chooser .plc-bg-soon { color: var(--pt-accent-ink); font-style: normal; }
+
 /* ======== native UI (checkboxes, pickers, viewport) follows the theme ======== */
 :root:where(:not([data-plc-look="classic"]:not(.plc-embed))):has(body.dark) { color-scheme: dark; }
 :root:where(:not([data-plc-look="classic"]:not(.plc-embed))) body { accent-color: var(--pt-accent-fill); }

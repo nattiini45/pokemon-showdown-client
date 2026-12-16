@@ -17,7 +17,16 @@ binary assets next to it. Both need Python 3 with `fonttools` and `brotli`.
   paints the theme. The replay player that PokéTools match pages frame (`replay.html?embed=1`, `:root.plc-embed`)
   always keeps the theme: the script leaves Classic unset there and the gate skips `.plc-embed`. Only rules that set
   nothing but `--pt-*` tokens may skip the gate; `test/poketools-look.test.js` checks it.
-- Showdex (`.showdex-module`) keeps its own look.
+- Showdex (`.showdex-module`) keeps its own look, except that its room turns into a see-through plate while a
+  background is on (below).
+- **Backgrounds** (`src/plc-backgrounds.ts`, Options → Appearance → Background under the PokéTools look). While one
+  is on, `<html>` carries `data-plc-bg` (`art` or `native`) and the rules in the "backgrounds" section put the rooms,
+  the menu groups, the mini windows and the Showdex room on see-through plates (the surface colour at 55% plus a
+  3 px blur, as on the PokéTools profile; the top bar and the main menu's footer links at 72%). The layers the background adds (`#plc-bg-canvas`,
+  `#plc-bg-native`, `#plc-bg-credit`) and the chooser's own elements (`.plc-bg-*`) are the only places the theme sets
+  position, size or padding: they are new elements, so no stock box moves. Classic never shows any of it: the
+  script draws nothing there and every rule is gated. The engine is the PokéTools one (MIT), copied in by
+  `build-tools/plc-backgrounds/sync-engine.mjs`; never edit `plc-background-engine.ts` by hand.
 - Sprites, type icons, item icons, HP bars and the battle scene are untouched.
 
 ## `pt-geist.woff2`

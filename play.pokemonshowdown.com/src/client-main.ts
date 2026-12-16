@@ -68,6 +68,8 @@ export interface PSConfig {
 	assertionUrl?: string;
 	signInUrl?: string;
 	profileSettingsUrl?: string;
+	/** PLC-PATCH: base URL of the PokéTools background plates (plc-backgrounds.ts); unset means Off and Showdown art only */
+	plcBackgroundPlatesUrl?: string;
 }
 export declare const Config: PSConfig;
 
