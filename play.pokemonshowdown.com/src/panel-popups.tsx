@@ -4,6 +4,7 @@ import type { ID } from "./battle-dex-data";
 import { BattleLog } from "./battle-log";
 import { PSLoginServer } from "./client-connection";
 import { PSBackground } from "./client-core";
+import { PLCBackground } from "./plc-backgrounds";
 import {
 	PS, PSRoom, Config, type PSRoomFocusOptions, type RoomOptions, type PSLoginState, type RoomID,
 	type TimestampOptions, type BattleLayoutPreference, VERTICAL_HEADER_WIDTH,
@@ -656,6 +657,7 @@ class OptionsPanel extends PSRoomPanel {
 			document.documentElement.removeAttribute('data-plc-look');
 		}
 		PS.prefs.save();
+		PLCBackground.apply();
 		this.forceUpdate();
 	};
 	setLayout = (e: Event) => {
@@ -830,7 +832,9 @@ class OptionsPanel extends PSRoomPanel {
 			</p>
 			<p>
 				<label class="optlabel">
-					{TL.label(TL`Background`)}<button class="button" data-href="changebackground">
+					{TL.label(TL`Background`)}<button
+						class="button" data-href={PS.prefs.storage.plclook === 'classic' ? 'changebackground' : 'plcbackground'}
+					>
 						{TL`[Change background]`}
 					</button>
 				</label>

@@ -106,15 +106,22 @@ process.stdout.write("Compiling TS files... ");
 const compileStartTime = process.hrtime();
 let compiledFiles = 0;
 
+// PLC-PATCH: the PokéTools background engine (MIT, copied in by build-tools/plc-backgrounds/sync-engine.mjs) is modern
+// TypeScript with closures in loops, which the ES3 pipeline below refuses. It is only used where the browser has
+// OffscreenCanvas and createImageBitmap, so it is compiled on its own with types stripped and nothing lowered.
+const MODERN_FILES = ['play.pokemonshowdown.com/src/plc-background-engine.ts'];
 // Babel can't find babelrc if we try to compile stuff in caches/pokemon-showdown/ fsr
 // eslint-disable-next-line no-eval
 const compileOpts = Object.assign(eval('(' + fs.readFileSync('.babelrc') + ')'), {
 	babelrc: false,
 	incremental: true,
-	ignore: ['play.pokemonshowdown.com/src/battle-animations.js', 'play.pokemonshowdown.com/src/battle-animations-moves.js'],
+	ignore: ['play.pokemonshowdown.com/src/battle-animations.js', 'play.pokemonshowdown.com/src/battle-animations-moves.js', ...MODERN_FILES],
 });
+// Whether the battle animations (data/graphics.js) are compiled; they used to be signalled by deleting `ignore`.
+let compileGraphics = false;
 if (process.argv[2] === 'full') {
-	delete compileOpts.ignore;
+	compileOpts.ignore = [...MODERN_FILES];
+	compileGraphics = true;
 	compiler.compileToDir(
 		['caches/pokemon-showdown/server/chat-formatter.ts', 'caches/pokemon-showdown/sim/teams.ts'],
 		'play.pokemonshowdown.com/js/server/',
@@ -124,11 +131,26 @@ if (process.argv[2] === 'full') {
 	try {
 		fs.statSync('play.pokemonshowdown.com/data/graphics.js');
 		// graphics.js exists, recompile it
-		delete compileOpts.ignore;
+		compileOpts.ignore = [...MODERN_FILES];
+		compileGraphics = true;
 	} catch {}
 }
 
 compiledFiles += compiler.compileToDir(`play.pokemonshowdown.com/src`, `play.pokemonshowdown.com/js`, compileOpts);
+
+compiledFiles += compiler.compileToDir(MODERN_FILES, `play.pokemonshowdown.com/js`, {
+	babelrc: false,
+	incremental: true,
+	plugins: [
+		['@babel/plugin-transform-typescript', { allowNamespaces: true }],
+		'remove-import-export',
+		'@babel/plugin-transform-strict-mode',
+	],
+	compact: true,
+	comments: false,
+	retainLines: true,
+	sourceMaps: true,
+});
 
 compiledFiles += compiler.compileToDir(`replay.pokemonshowdown.com/src`, `replay.pokemonshowdown.com/js`, compileOpts);
 
@@ -153,7 +175,7 @@ try {
 	);
 } catch {}
 
-if (!compileOpts.ignore) {
+if (compileGraphics) {
 	compiledFiles += await compiler.compileToFile(
 		['play.pokemonshowdown.com/src/battle-animations.ts', 'play.pokemonshowdown.com/src/battle-animations-moves.ts'],
 		'play.pokemonshowdown.com/data/graphics.js',
