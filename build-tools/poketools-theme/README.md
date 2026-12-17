@@ -21,7 +21,9 @@ binary assets next to it. Both need Python 3 with `fonttools` and `brotli`.
   orange for the main action, yellow tier chips for picked options). Its own wash over the room (`#EEF2F5` at 80%,
   `#121212` at 88%) goes, so its room shows the surface or the background plate like every other room; the in-battle
   overlay keeps a backing over the battle log, and the calculator's stats grid and field controls get the same
-  translucent plate as its cards. Showdex has no theming API, so the rules match its root
+  translucent plate as its cards. The selects, cards, field toggles and footer links keep Showdex's own hover
+  states, and the faded credit and footnote text keeps Showdex's opacity over the theme's text colour. Showdex has
+  no theming API, so the rules match its root
   (`.showdex-module[data-showdex-module]`) and its CSS-module classes by their stable `<File>-module-<name>--`
   prefix, always at a class boundary (`:is([class^="X--"], [class*=" X--"])`, so `Button-module-container` never
   matches `BaseButton-module-container`). Tooltips are mounted on `<body>` and are matched there. After a Showdex
