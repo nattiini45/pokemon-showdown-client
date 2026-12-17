@@ -69,6 +69,13 @@ describe('PokéTools look switch', () => {
 		assert.deepEqual(ungated, []);
 	});
 
+	it('matches Showdex CSS-module classes only at a class boundary', () => {
+		// [class*="Button-module-container--"] would also hit BaseButton-module-container--, ToggleButton-module-container--, ...
+		const loose = [...themeCss.matchAll(/\[class\*="([^"]*-module-[^"]*)"\]/g)]
+			.map(m => m[1]).filter(name => !name.startsWith(' '));
+		assert.deepEqual(loose, []);
+	});
+
 	it('reads the stored pref before the stylesheet link', () => {
 		assert(headCustom.indexOf('<script>') >= 0);
 		assert(headCustom.indexOf('<script>') < headCustom.indexOf('/style/poketools/theme.css'));

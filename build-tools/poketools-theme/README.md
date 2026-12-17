@@ -17,11 +17,20 @@ binary assets next to it. Both need Python 3 with `fonttools` and `brotli`.
   paints the theme. The replay player that PokéTools match pages frame (`replay.html?embed=1`, `:root.plc-embed`)
   always keeps the theme: the script leaves Classic unset there and the gate skips `.plc-embed`. Only rules that set
   nothing but `--pt-*` tokens may skip the gate; `test/poketools-look.test.js` checks it.
-- Showdex (`.showdex-module`) keeps its own look, except that its room turns into a see-through plate while a
-  background is on (below).
+- Showdex takes the theme in the "Showdex" section: look B, "Character Select" (the main menu's skewed plates,
+  orange for the main action, yellow tier chips for picked options). Its own wash over the room (`#EEF2F5` at 80%,
+  `#121212` at 88%) goes, so its room shows the surface or the background plate like every other room; the in-battle
+  overlay keeps a backing over the battle log, and the calculator's stats grid and field controls get the same
+  translucent plate as its cards. Showdex has no theming API, so the rules match its root
+  (`.showdex-module[data-showdex-module]`) and its CSS-module classes by their stable `<File>-module-<name>--`
+  prefix, always at a class boundary (`:is([class^="X--"], [class*=" X--"])`, so `Button-module-container` never
+  matches `BaseButton-module-container`). Tooltips are mounted on `<body>` and are matched there. After a Showdex
+  update, check Hellodex, its settings pane, Honkdex and an in-battle Calcdex under both looks: a renamed component
+  falls back to Showdex's own look and breaks nothing else. Showdex's own "Color Mode" setting, when forced away from
+  Showdown's theme, is not followed: the tokens follow Showdown's theme.
 - **Backgrounds** (`src/plc-backgrounds.ts`, Options → Appearance → Background under the PokéTools look). While one
   is on, `<html>` carries `data-plc-bg` (`art` or `native`) and the rules in the "backgrounds" section put the rooms,
-  the menu groups, the mini windows and the Showdex room on see-through plates (the surface colour at 55% plus a
+  the menu groups and the mini windows on see-through plates (the surface colour at 55% plus a
   3 px blur, as on the PokéTools profile; the top bar and the main menu's footer links at 72%). The layers the background adds (`#plc-bg-canvas`,
   `#plc-bg-native`, `#plc-bg-credit`) and the chooser's own elements (`.plc-bg-*`) are the only places the theme sets
   position, size or padding: they are new elements, so no stock box moves. Classic never shows any of it: the
