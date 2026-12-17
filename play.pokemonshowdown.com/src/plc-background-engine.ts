@@ -1,6 +1,6 @@
 /**
  * PokéTools background engine, copied from nattiini45/poketools src/lib/backgrounds/engine
- * at 8fc1d857310cab373bb9357b2601f0b5eb61011b by build-tools/plc-backgrounds/sync-engine.mjs.
+ * at 51f4975abc919432563af6d1762eb73c90f83526 by build-tools/plc-backgrounds/sync-engine.mjs.
  * Do not edit: change the engine there and run the script again.
  *
  * MIT License
@@ -376,7 +376,7 @@ export namespace PLCBackgroundEngine {
 	  if (family === 'portrait') {
 	    hl = Math.min(Z.h * 0.56, Z.w * 1.3);
 	    lead = { x: Z.x + Z.w * 0.4, y: Z.y + Z.h - 2 };
-	    path = m <= 2 ? [[0.9, 0.62], [0.3, 0.34]] : [[0.94, 0.68], [0.16, 0.18]];
+	    path = m <= 2 ? [[0.9, 0.74], [0.3, 0.4]] : [[0.94, 0.68], [0.16, 0.18]];
 	    fr = m <= 2 ? [0.66, 0.54] : [0.5, 0.34];
 	    zig = m <= 2 ? 0 : 0.34;
 	  } else if (family === 'edges') {
@@ -386,8 +386,9 @@ export namespace PLCBackgroundEngine {
 	    fr = m <= 2 ? [0.62, 0.55] : [0.56, 0.42];
 	  } else if (isWide(Z)) {
 	    hl = Z.h * 0.96;
-	    lead = { x: Z.x + Z.w * 0.8, y: Z.y + Z.h + hl * 0.04 };
-	    path = m <= 2 ? [[0.48, 0.98], [0.16, 0.8]] : [[0.56, 1.0], [0.06, 0.62]];
+	    lead = { x: Z.x + Z.w * (m <= 2 ? 0.62 : 0.8), y: Z.y + Z.h + hl * 0.04 };
+	    // The climb starts behind the lead at the right edge, so the right third keeps a Pokémon when the lead moves.
+	    path = m <= 2 ? [[0.95, 0.9], [0.26, 0.8]] : [[0.96, 1.0], [0.14, 0.62]];
 	    fr = m <= 2 ? [0.66, 0.54] : [0.6, 0.44];
 	  } else {
 	    hl = Z.h * 1.02;
@@ -421,10 +422,12 @@ export namespace PLCBackgroundEngine {
 	      const w = Z.w * 0.4;
 	      const h = Z.h * 0.22;
 	      const xs = [0.03, 0.484];
+	      // The rows share the whole height, so four cards reach the bottom as six do.
+	      const pitch = 0.56 / (Math.ceil(n / 2) - 1);
 	      for (let i = 0; i < n; i++) {
 	        const c = i % 2;
 	        const r = Math.floor(i / 2);
-	        out.push(onCard(i, Z.x + Z.w * xs[c], Z.y + Z.h * (0.114 + r * 0.28 + c * 0.078), w, h, 1.14));
+	        out.push(onCard(i, Z.x + Z.w * xs[c], Z.y + Z.h * (0.114 + r * pitch + c * 0.078), w, h, 1.14));
 	      }
 	    }
 	    return out;
@@ -440,7 +443,8 @@ export namespace PLCBackgroundEngine {
 	    return out;
 	  }
 	  const wide = isWide(Z);
-	  const rows = n <= 3 ? 1 : 2;
+	  // Two rows of two would leave the middle third of a wide surface empty.
+	  const rows = n <= (wide ? 4 : 3) ? 1 : 2;
 	  const per = Math.ceil(n / rows);
 	  const gap = Math.max(6, Z.h * 0.043);
 	  const h = ((Z.h - gap * 1.9 - (rows - 1) * gap * 1.15) / rows) * (wide ? 0.94 : 0.78);
@@ -485,7 +489,7 @@ export namespace PLCBackgroundEngine {
 	  const H = Z.h;
 	  const base = wide ? 1.25 : 1.35;
 	  if (n <= 3) {
-	    const pos: [number, number, number, number][] = [[1, 0.3, base * 0.72, 0.06], [2, 0.9, base * 0.7, -0.06], [0, 0.62, base, 0]];
+	    const pos: [number, number, number, number][] = [[1, 0.26, base * 0.72, 0.06], [2, 0.88, base * 0.7, -0.06], [0, 0.57, base, 0]];
 	    for (const [k, x, hr, rot] of pos) {
 	      if (k >= n) continue;
 	      const h = H * hr;
@@ -497,7 +501,7 @@ export namespace PLCBackgroundEngine {
 	  const fh = wide ? 1.05 : 1.0;
 	  const bh = wide ? 0.62 : 0.56;
 	  const back = n - 3;
-	  const backX = back === 1 ? [0.52] : back === 2 ? [0.3, 0.74] : [0.21, 0.52, 0.82];
+	  const backX = back === 1 ? [0.34] : back === 2 ? [0.3, 0.74] : [0.21, 0.52, 0.82];
 	  const backY = back === 3 ? [0.56, 0.5, 0.56] : back === 2 ? [0.54, 0.54] : [0.5];
 	  for (let b = 0; b < back; b++) {
 	    const h = H * bh;
@@ -700,33 +704,9 @@ export namespace PLCBackgroundEngine {
 	  return { x, y, w: Math.max(0, Math.min(a.x + a.w, b.x + b.w) - x), h: Math.max(0, Math.min(a.y + a.h, b.y + b.h) - y) };
 	}
 
-	/** Free x intervals of `row` at height `y`, after removing the covered rects that span it. */
-	function freeIntervals(row: Rect, y: number, covered: readonly Rect[]): [number, number][] {
-	  let spans: [number, number][] = [[row.x, row.x + row.w]];
-	  for (const c of covered) {
-	    if (y < c.y || y >= c.y + c.h) continue;
-	    const next: [number, number][] = [];
-	    for (const [a, b] of spans) {
-	      if (c.x + c.w <= a || c.x >= b) next.push([a, b]);
-	      else {
-	        if (c.x > a) next.push([a, c.x]);
-	        if (c.x + c.w < b) next.push([c.x + c.w, b]);
-	      }
-	    }
-	    spans = next;
-	  }
-	  return spans;
-	}
-
-	/**
-	 * Clamps a head centre so its disc of radius `r` stays in [lo, hi]. A span narrower than the disc
-	 * (a phone margin beside the panels) holds the disc against the screen edge it touches, so the
-	 * part that does not fit lies under the panel rather than off screen.
-	 */
-	function clampInto(v: number, lo: number, hi: number, r: number, edgeLo = false, edgeHi = false): number {
+	/** Clamps a head centre so its disc of radius `r` stays in [lo, hi] (centred when the span is narrower). */
+	function clampInto(v: number, lo: number, hi: number, r: number): number {
 	  if (hi - lo > 2 * r) return Math.min(hi - r, Math.max(lo + r, v));
-	  if (edgeLo && !edgeHi) return lo + r;
-	  if (edgeHi && !edgeLo) return hi - r;
 	  return (lo + hi) / 2;
 	}
 
@@ -746,22 +726,57 @@ export namespace PLCBackgroundEngine {
 	  dpr: number;
 	}
 
-	/** The least move that puts the head disc on screen: inside the bounds and off every covered rect. */
+	/**
+	 * The least move that puts the head disc on screen, inside the bounds. Covered rects are the host's
+	 * see-through plates: a head may sit under one, so they do not push heads into the gaps between
+	 * them (pushing them did: on the profile header every head piled into the one free gap).
+	 */
 	function onScreen(p: Placement, plate: Plate, b: Bounds): Placement {
 	  const f: FigureFrame = resolveFrame(p, plate, b.dpr);
 	  const hx = f.head.x / b.dpr;
 	  const hy = f.head.y / b.dpr;
 	  const r = (f.h / b.dpr) * HEAD_RADIUS;
 	  const R = b.rect;
-	  const y = clampInto(hy, R.y, R.y + R.h, r);
-	  const spans = freeIntervals(R, y, b.covered);
-	  let x = hx;
-	  if (spans.length) {
-	    const dist = (s: [number, number]) => (hx < s[0] ? s[0] - hx : hx > s[1] ? hx - s[1] : 0) - (s[1] - s[0]) * 1e-6;
-	    const best = spans.reduce((a, c) => (dist(c) < dist(a) ? c : a));
-	    x = clampInto(hx, best[0], best[1], r, best[0] <= R.x, best[1] >= R.x + R.w);
+	  return shift(p, clampInto(hx, R.x, R.x + R.w, r) - hx, clampInto(hy, R.y, R.y + R.h, r) - hy);
+	}
+
+	/** Free x intervals of `row` at height `y`, after removing the covered rects that span it. */
+	function freeIntervals(row: Rect, y: number, covered: readonly Rect[]): [number, number][] {
+	  let spans: [number, number][] = [[row.x, row.x + row.w]];
+	  for (const c of covered) {
+	    if (y < c.y || y >= c.y + c.h) continue;
+	    const next: [number, number][] = [];
+	    for (const [a, b] of spans) {
+	      if (c.x + c.w <= a || c.x >= b) next.push([a, b]);
+	      else {
+	        if (c.x > a) next.push([a, c.x]);
+	        if (c.x + c.w < b) next.push([c.x + c.w, b]);
+	      }
+	    }
+	    spans = next;
 	  }
-	  return shift(p, x - hx, y - hy);
+	  return spans;
+	}
+
+	/** Layouts draw the large lead on this layer. */
+	const LEAD_LAYER = 10;
+
+	/**
+	 * The lead (figure 0, drawn large in front: single, A and C; B's cards are equals) is the Pokémon the background is
+	 * about, so it keeps its head in the open: it
+	 * moves sideways the least distance into a free span at its head's height that holds the whole disc.
+	 * Where no span is that wide (a phone card covered almost edge to edge), it stays under the plate.
+	 */
+	function leadIntoOpen(p: Placement, plate: Plate, b: Bounds): Placement {
+	  if (p.figure !== 0 || p.layer < LEAD_LAYER || !b.covered.length) return p;
+	  const f = resolveFrame(p, plate, b.dpr);
+	  const hx = f.head.x / b.dpr;
+	  const r = (f.h / b.dpr) * HEAD_RADIUS;
+	  const spans = freeIntervals(b.rect, f.head.y / b.dpr, b.covered).filter(([lo, hi]) => hi - lo > 2 * r);
+	  if (!spans.length || spans.some(([lo, hi]) => hx >= lo + r && hx <= hi - r)) return p;
+	  const dist = (s: [number, number]) => Math.abs(clampInto(hx, s[0], s[1], r) - hx);
+	  const best = spans.reduce((x, y) => (dist(y) < dist(x) ? y : x));
+	  return shift(p, clampInto(hx, best[0], best[1], r) - hx, 0);
 	}
 
 	/** Sample points (device px) of the head disc that the figure's own plate covers. */
@@ -799,16 +814,33 @@ export namespace PLCBackgroundEngine {
 	  return hidden / pts.length;
 	}
 
+	/** Share of a head under the host's covered plates (seen through them, not hidden). */
+	function coveredShare(f: FigureFrame, covered: readonly Rect[], dpr: number): number {
+	  const pts = headSamples(f);
+	  if (!pts.length || !covered.length) return 0;
+	  let n = 0;
+	  for (const s of pts) {
+	    const x = s.x / dpr;
+	    const y = s.y / dpr;
+	    if (covered.some((c) => x >= c.x && x < c.x + c.w && y >= c.y && y < c.y + c.h)) n++;
+	  }
+	  return n / pts.length;
+	}
+
+	/** Among spots where a head shows equally well, the one more in the open wins by this weight. */
+	const COVERED_WEIGHT = 0.1;
+
 	/** A head hidden by less than this share is left where its layout put it. */
 	const HIDDEN_OK = 0.2;
 
 	/**
-	 * Places every head where it can be seen. Layouts place figures by the zone alone, but plates differ
-	 * in where the head sits (a tail, wide arms, a long neck), so two passes follow the layout:
+	 * Places every head where it can be seen. Layouts spread the figures over the whole zone, but plates
+	 * differ in where the head sits (a tail, wide arms, a long neck), so two passes follow the layout:
 	 * 1. each figure moves the least distance that puts its head disc on screen: inside the zone and
-	 *    the clip, and off every covered rect;
+	 *    the clip. A head may stay under a covered rect (the host's see-through plates), so the layout's
+	 *    spread survives; only the lead moves off the plates into the nearest open span that holds it;
 	 * 2. from the front back, a figure whose head the figures in front of it hide moves sideways (or
-	 *    up) to the nearest spot where it shows, still on screen.
+	 *    up) to the nearest spot where it shows, still on screen, preferring open ground to a plate.
 	 * A card (arrangement B) moves with its figure. `placements` are in draw order.
 	 */
 	export function settleHeads(placements: readonly Placement[], plates: readonly Plate[], surface: Surface): Placement[] {
@@ -818,19 +850,20 @@ export namespace PLCBackgroundEngine {
 	    covered: surface.covered ?? [],
 	    dpr,
 	  };
-	  const out = placements.map((p) => onScreen(p, plates[p.figure], b));
+	  const out = placements.map((p) => leadIntoOpen(onScreen(p, plates[p.figure], b), plates[p.figure], b));
 	  const frames = out.map((p) => resolveFrame(p, plates[p.figure], dpr));
 	  for (let k = out.length - 2; k >= 0; k--) {
 	    const front = frames.slice(k + 1);
 	    const plate = plates[out[k].figure];
-	    let best = { p: out[k], f: frames[k], score: hiddenShare(frames[k], front, dpr) };
-	    if (best.score <= HIDDEN_OK) continue;
+	    const hidden = hiddenShare(frames[k], front, dpr);
+	    if (hidden <= HIDDEN_OK) continue;
+	    let best = { p: out[k], f: frames[k], score: hidden + COVERED_WEIGHT * coveredShare(frames[k], b.covered, dpr) };
 	    const r = (frames[k].h / dpr) * HEAD_RADIUS;
 	    for (let step = 1; step <= 12 && best.score > HIDDEN_OK; step++) {
 	      for (const [ux, uy] of [[1, 0], [-1, 0], [0, -1], [0.7, -0.7], [-0.7, -0.7]]) {
 	        const p = onScreen(shift(out[k], ux * step * r, uy * step * r), plate, b);
 	        const f = resolveFrame(p, plate, dpr);
-	        const score = hiddenShare(f, front, dpr) + step * 0.004;
+	        const score = hiddenShare(f, front, dpr) + COVERED_WEIGHT * coveredShare(f, b.covered, dpr) + step * 0.004;
 	        if (score < best.score) best = { p, f, score };
 	      }
 	    }
@@ -1005,9 +1038,9 @@ export namespace PLCBackgroundEngine {
 // ---- plate-source.ts ----
 
 	/**
-	 * Where plates come from. `3d` plates are baked offline from the 3D figures
-	 * (scripts/backgrounds/bake-plates.mjs). `2d` is reserved for the 2D fallback of the species
-	 * without a 3D figure; its source is not chosen yet, so nothing implements it.
+	 * Where a plate comes from. `3d` plates are baked offline from the 3D figures
+	 * (scripts/backgrounds/bake-plates.mjs); `2d` plates are baked from Pokémon HOME renders for the
+	 * species without a 3D figure (scripts/backgrounds/bake-home.mjs). Both land in one manifest.
 	 */
 	export type PlateKind = '3d' | '2d';
 
@@ -1023,10 +1056,13 @@ export namespace PLCBackgroundEngine {
 	  width: number;
 	  height: number;
 	  focus: Point;
+	  /** Where this plate was baked from; absent in manifests written before 2D plates existed (read as the manifest's `kind`). */
+	  source?: PlateKind;
 	}
 
 	export interface PlateManifest {
 	  version: 1;
+	  /** The primary source ('3d'); each entry's `source` says where that plate came from. */
 	  kind: PlateKind;
 	  generatedAt: string;
 	  plates: PlateEntry[];
@@ -1079,7 +1115,7 @@ export namespace PLCBackgroundEngine {
 	  };
 	}
 
-	/** Tries each source in order: 3D first, then (once chosen) the 2D fallback. */
+	/** Tries each source in order (the first that has the species wins). */
 	export function chainPlateSources(...sources: PlateSource[]): Pick<PlateSource, 'entry' | 'load'> {
 	  return {
 	    entry: (species) => {
@@ -1174,8 +1210,13 @@ export namespace PLCBackgroundEngine {
 
 	export interface FigureVisibility {
 	  figure: number;
-	  /** Share of the head (a disc around the plate focus) that ends up on screen, uncovered and in front. */
+	  /**
+	   * Share of the head (a disc around the plate focus) that ends up on screen and in front of the other
+	   * figures. A covered rect is a see-through plate, so a head under one counts as seen.
+	   */
 	  head: number;
+	  /** Share of the head that is seen in the open: as `head`, and outside every covered rect. */
+	  open: number;
 	  /** Share of the head that is inside the clip at all, ignoring other figures and covered areas. */
 	  onCanvas: number;
 	}
@@ -1185,8 +1226,9 @@ export namespace PLCBackgroundEngine {
 	}
 
 	/**
-	 * Measures how much of each figure's head stays visible: on the raster, inside the clip, outside
-	 * every `covered` rect, and not overdrawn by a later figure. Needs `trackOwner` on compose.
+	 * Measures how much of each figure's head stays visible: on the raster, inside the clip and not
+	 * overdrawn by a later figure (`head`), and of that, outside every `covered` rect (`open`). Needs
+	 * `trackOwner` on compose.
 	 */
 	export function measureVisibility(result: ComposeResult, surface: Surface): FigureVisibility[] {
 	  const owner = result.raster.owner;
@@ -1199,6 +1241,7 @@ export namespace PLCBackgroundEngine {
 	    const step = Math.max(1, radius / 14);
 	    let total = 0;
 	    let shown = 0;
+	    let open = 0;
 	    let inside = 0;
 	    for (let dy = -radius; dy <= radius; dy += step) {
 	      for (let dx = -radius; dx <= radius; dx += step) {
@@ -1210,11 +1253,49 @@ export namespace PLCBackgroundEngine {
 	        total++;
 	        if (!inRect(r.clip, x, y) || x < 0 || y < 0 || x >= r.width || y >= r.height) continue;
 	        inside++;
-	        if (covered.some((c) => inRect(c, x, y))) continue;
-	        if (owner[Math.floor(y) * r.width + Math.floor(x)] === f.placement.figure + 1) shown++;
+	        if (owner[Math.floor(y) * r.width + Math.floor(x)] !== f.placement.figure + 1) continue;
+	        shown++;
+	        if (!covered.some((c) => inRect(c, x, y))) open++;
 	      }
 	    }
-	    return { figure: f.placement.figure, head: total ? shown / total : 0, onCanvas: total ? inside / total : 0 };
+	    return { figure: f.placement.figure, head: total ? shown / total : 0, open: total ? open / total : 0, onCanvas: total ? inside / total : 0 };
 	  });
+	}
+
+	export interface FigureSpread {
+	  /**
+	   * How many of the zone's three columns (left, middle, right thirds) hold a head centre. A head within
+	   * 4 % of the width of a column boundary counts for both columns it straddles.
+	   */
+	  columns: number;
+	  /** How many of the zone's two rows (top and bottom halves) hold a head centre. */
+	  rows: number;
+	  /** The widest horizontal stretch of the zone with no head centre, between two heads or a head and a side, as a share of the zone width. */
+	  largestGap: number;
+	}
+
+	const COLUMN_SLACK = 0.04;
+
+	/** Where the heads sit over the zone, to catch a layout that piles the figures into one spot. */
+	export function measureSpread(heads: readonly Point[], zone: Rect): FigureSpread {
+	  const cols = new Set<number>();
+	  const rows = new Set<number>();
+	  const xs: number[] = [];
+	  for (const h of heads) {
+	    const u = Math.min(1, Math.max(0, (h.x - zone.x) / zone.w));
+	    const v = Math.min(1, Math.max(0, (h.y - zone.y) / zone.h));
+	    for (const c of [0, 1, 2]) if (u >= c / 3 - COLUMN_SLACK && u <= (c + 1) / 3 + COLUMN_SLACK) cols.add(c);
+	    rows.add(Math.min(1, Math.floor(v * 2)));
+	    xs.push(u);
+	  }
+	  xs.sort((a, b) => a - b);
+	  let largestGap = xs.length ? Math.max(xs[0], 1 - xs[xs.length - 1]) : 1;
+	  for (let i = 1; i < xs.length; i++) largestGap = Math.max(largestGap, xs[i] - xs[i - 1]);
+	  return { columns: cols.size, rows: rows.size, largestGap };
+	}
+
+	/** The head centres of a composed background, in CSS pixels. */
+	export function headCentres(result: ComposeResult, surface: Surface): Point[] {
+	  return result.frames.map((f) => ({ x: f.head.x / surface.dpr, y: f.head.y / surface.dpr }));
 	}
 }
